@@ -76,6 +76,25 @@ textarea{width:100%;min-height:200px;font-family:ui-monospace,Menlo,Consolas,mon
 .timer-h{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums}
 kbd{background:#0f0b2a;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
 
+/* chooser + connect */
+#chooser{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#chooser .logo{font-size:34px}
+#chooser button{width:min(420px,100%);padding:22px;font-size:20px;border-radius:16px}
+#chooser p{color:var(--muted);max-width:460px;margin:0}
+.connect{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.connect input{width:110px;text-transform:uppercase;font-weight:900;letter-spacing:3px;text-align:center;font-size:18px;padding:8px}
+.connect button{padding:8px 12px}
+#linkCard{border-color:var(--gold)}
+#linkCard .connect input{width:150px;font-size:26px}
+@media(max-width:700px){
+  #host{padding:10px}
+  .hbar .logo{font-size:17px}
+  #openBoardBtn{display:none}
+  .bigin input{font-size:18px;padding:12px}
+  #strikeBtn{flex:1;padding:16px;font-size:18px}
+  .tabs button{padding:8px 10px;font-size:14px}
+  .teams .sc{font-size:28px}
+}
 /* ================= BOARD ================= */
 #board{position:fixed;inset:0;overflow:hidden;
   background:
@@ -137,6 +156,13 @@ kbd{background:#0f0b2a;border:1px solid var(--line);border-radius:5px;padding:1p
 .unlock{position:fixed;inset:0;z-index:20;background:rgba(5,3,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;cursor:pointer;font-family:system-ui,sans-serif;text-align:center}
 .unlock .big{font-size:4vw;font-weight:900;color:var(--gold)}
 .unlock .sm{font-size:1.6vw;color:var(--muted)}
+.roomtag{position:absolute;top:1.2vh;right:1.5vw;font:700 1vw system-ui,sans-serif;color:var(--muted);z-index:3}
+.join{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5vh;text-align:center;font-family:system-ui,sans-serif;background:rgba(7,5,26,.9)}
+.join .btitle{font-family:"Arial Black",Impact,sans-serif;font-size:6vw}
+.join .step{font-size:2vw;color:#fff;max-width:80vw}
+.join .url{font-weight:800;color:var(--gold);word-break:break-all}
+.join .code{font-family:"Arial Black",Impact,sans-serif;font-size:11vw;letter-spacing:2vw;color:#fff;background:linear-gradient(180deg,#1a1150,#0a0628);border:.4vw solid var(--gold);border-radius:2vw;padding:1vw 3vw 1vw 5vw;box-shadow:0 0 4vw rgba(255,200,61,.4)}
+.join .sm{font-size:1.3vw;color:var(--muted)}
 .wait{position:absolute;bottom:1.5vh;right:2vw;font:600 1vw system-ui,sans-serif;color:var(--muted)}
 /* lightning */
 .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;width:100%;padding:1.5vw;border-radius:1.6vw;background:linear-gradient(180deg,#2a1d70,#120a3a);border:.35vw solid #6b55ff;box-shadow:0 0 4vw rgba(107,85,255,.45)}
@@ -154,11 +180,21 @@ kbd{background:#0f0b2a;border:1px solid var(--line);border-radius:5px;padding:1p
 </head>
 <body>
 
+<!-- ======================= CHOOSER ======================= -->
+<div id="chooser" class="hidden">
+  <div class="logo">SURVEY SHOWDOWN</div>
+  <p>Open this same link on two devices: one shows the board on the TV, the other is your private host remote.</p>
+  <button class="primary" onclick="location.hash='board'">📺 This screen is the TV board</button>
+  <button onclick="location.hash='host'">📱 This is my host remote (phone)</button>
+  <p class="small">Only have one laptop? Choose host remote, then press "Open TV Board" and cast that tab.</p>
+</div>
+
 <!-- ======================= HOST ======================= -->
 <div id="host" class="hidden">
   <div class="hbar">
     <div class="logo">SURVEY SHOWDOWN · HOST</div>
-    <span id="connPill" class="pill">Board: not connected</span>
+    <span id="connPill" class="pill">TV: not linked</span>
+    <div class="connect" id="hdrConnect"><input id="roomIn" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button id="roomBtn">Link TV</button></div>
     <div style="flex:1"></div>
     <button class="primary" id="openBoardBtn">📺 Open TV Board</button>
     <button id="undoBtn" title="Undo last action">↶ Undo</button>
@@ -168,6 +204,12 @@ kbd{background:#0f0b2a;border:1px solid var(--line);border-radius:5px;padding:1p
     <button data-tab="fm">Lightning Round</button>
     <button data-tab="setup">Setup & Questions</button>
     <button data-tab="help">How to Play</button>
+  </div>
+
+  <div class="card" id="linkCard" style="margin-bottom:14px">
+    <h3>Link to the TV</h3>
+    <p class="small" style="margin-top:0">On the TV (smart TV browser, or a laptop plugged into the TV) open this same link and choose <b>📺 TV board</b>. Type the 4-letter code it shows:</p>
+    <div class="connect"><input id="roomIn2" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters"><button class="primary" id="roomBtn2">Link TV</button><span class="small" id="linkMsg"></span></div>
   </div>
 
   <!-- MAIN GAME -->
@@ -334,6 +376,13 @@ Wear a coat | jacket = 8"></textarea>
   <div class="banner" id="banner"></div>
   <canvas id="confetti"></canvas>
   <div class="wait" id="bWait">Waiting for host…</div>
+  <div class="roomtag" id="roomTag"></div>
+  <div class="join hidden" id="join">
+    <div class="btitle">Survey Showdown</div>
+    <div class="step">On your phone, open <span class="url" id="joinUrl"></span><br>tap <b>📱 host remote</b> and enter this code:</div>
+    <div class="code" id="joinCode">····</div>
+    <div class="sm" id="joinStat">Connecting…</div>
+  </div>
   <div class="unlock" id="unlock">
     <div class="big">Click to start</div>
     <div class="sm">Turns on sound and goes full screen</div>
@@ -867,8 +916,10 @@ const CH='survey-showdown-v1';
 let bc=null; try{ bc=new BroadcastChannel(CH); }catch(e){}
 const seen=new Set();
 function mkId(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+let HANDLE=()=>{};
 function onMsg(fn){
   const handle=(m)=>{ if(!m||m.ch!==CH||seen.has(m.id)) return; seen.add(m.id); if(seen.size>500){seen.clear();} fn(m); };
+  HANDLE=handle;
   if(bc) bc.onmessage=e=>handle(e.data);
   window.addEventListener('message',e=>{ if(e.data&&e.data.ch===CH){ handle(e.data); if(e.data.from==='board'&&e.source) boardWin=e.source; } });
   window.addEventListener('storage',e=>{ if(e.key===CH+':msg'&&e.newValue){ try{handle(JSON.parse(e.newValue));}catch(_){} } });
@@ -879,9 +930,39 @@ function send(msg, target){
   try{ bc&&bc.postMessage(msg); }catch(e){}
   try{ if(target && !target.closed) target.postMessage(msg,'*'); }catch(e){}
   try{ localStorage.setItem(CH+':msg',JSON.stringify(msg)); }catch(e){}
+  msg.now=Date.now();
+  if(IS_BOARD) relayPub('h',msg,false); else if(msg.type==='state') relayPub('s',msg,true);
 }
 
-const IS_BOARD = location.hash.replace('#','')==='board';
+/* ---------- internet relay so a phone can control a different TV/computer ---------- */
+const BROKERS=(()=>{ try{ const o=JSON.parse(localStorage.getItem(CH+':brokers')||'null'); if(o) return o; }catch(e){} return ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']; })();
+const LIBS=['https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'];
+let mqttP=null;
+function loadMqtt(){
+  if(window.mqtt) return Promise.resolve(window.mqtt); if(mqttP) return mqttP;
+  mqttP=new Promise((res,rej)=>{ let i=0; const next=()=>{ if(i>=LIBS.length){ mqttP=null; return rej(new Error('lib')); } const sc=document.createElement('script'); sc.src=LIBS[i++]; sc.onload=()=>res(window.mqtt); sc.onerror=()=>{ sc.remove(); next(); }; document.head.appendChild(sc); }; next(); });
+  return mqttP;
+}
+const RELAY={room:null,clients:[]};
+const topicOf=k=>`survey-showdown-v1/${RELAY.room}/${k}`;
+async function relayJoin(room,subs,onStatus,onConnect){
+  relayLeave(); RELAY.room=room; onStatus('connecting');
+  let lib; try{ lib=await loadMqtt(); }catch(e){ onStatus('nolib'); return; }
+  if(RELAY.room!==room) return;
+  const report=()=>onStatus(RELAY.clients.some(c=>c.connected)?'online':'connecting');
+  BROKERS.forEach(url=>{
+    let c; try{ c=lib.connect(url,{clientId:'ss_'+mkId().slice(0,14),clean:true,reconnectPeriod:3000,connectTimeout:8000,keepalive:30}); }catch(e){ return; }
+    c.on('connect',()=>{ subs.forEach(t=>c.subscribe(topicOf(t))); report(); onConnect&&onConnect(); });
+    c.on('close',report); c.on('offline',report); c.on('error',()=>{});
+    c.on('message',(t,payload,packet)=>{ try{ const m=JSON.parse(payload.toString()); m._retained=!!packet.retain; HANDLE(m); }catch(e){} });
+    RELAY.clients.push(c);
+  });
+}
+function relayLeave(){ RELAY.clients.forEach(c=>{ try{ c.end(true); }catch(e){} }); RELAY.clients=[]; }
+function relayPub(k,msg,retain){ if(!RELAY.room) return; const str=JSON.stringify(msg); RELAY.clients.forEach(c=>{ if(c.connected) try{ c.publish(topicOf(k),str,{qos:0,retain:!!retain}); }catch(e){} }); }
+
+const ROLE = location.hash.replace('#','');
+const IS_BOARD = ROLE==='board';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* =====================================================================
@@ -1077,7 +1158,7 @@ function renderFMStatic(){
   if(f && document.activeElement!==$('#fmTDur')) $('#fmTDur').value=f.timer.dur;
   updTimerH();
 }
-function timerLeft(t){ return t.endsAt?Math.max(0,(t.endsAt-Date.now())/1000):t.remaining; }
+function timerLeft(t,off=0){ return t.endsAt?Math.max(0,(t.endsAt+off-Date.now())/1000):t.remaining; }
 function updTimerH(){ const f=S&&S.fm; $('#fmTimerH').textContent=f?Math.ceil(timerLeft(f.timer)):'—'; }
 let timeupSent=false;
 setInterval(()=>{ if(IS_BOARD||!S||!S.fm) return; updTimerH(); const t=S.fm.timer; if(t.endsAt && timerLeft(t)<=0){ t.remaining=0; t.endsAt=null; commit({k:'timeup'}); } },200);
@@ -1100,7 +1181,12 @@ function initHost(){
   $('#sT1').value=S.teams[0].name; $('#sT2').value=S.teams[1].name; $('#sTarget').value=S.target; $('#sFmTarget').value=S.fmTarget; $('#sMults').value=S.mults.join(',');
   fillPick(); render(); buildFMTable();
 
-  onMsg(m=>{ if(m.type==='hello'){ setConn(true); push(); } });
+  onMsg(m=>{ if(m.type==='hello'){ setConn(true); push(); } else if(m.type==='ping'){ setConn(true); } });
+  setInterval(()=>{ if(LINKED && RELAY.room && Date.now()-LASTSEEN>16000){ LINKED=false; updPill(); } },3000);
+  const doLink=(v)=>{ v=(v||'').trim().toUpperCase().replace(/[^A-Z]/g,''); if(v.length!==4){ $('#linkMsg').textContent='Codes are 4 letters.'; return; } linkRoom(v); };
+  $('#roomBtn').onclick=()=>doLink($('#roomIn').value); $('#roomBtn2').onclick=()=>doLink($('#roomIn2').value);
+  $('#roomIn').onkeydown=e=>{ if(e.key==='Enter') doLink(e.target.value); }; $('#roomIn2').onkeydown=e=>{ if(e.key==='Enter') doLink(e.target.value); };
+  const savedRoom=localStorage.getItem(CH+':hostroom'); if(savedRoom) linkRoom(savedRoom);
   $('#openBoardBtn').onclick=()=>{
     const url=location.href.split('#')[0]+'#board';
     boardWin=window.open(url,'survey-showdown-board');
@@ -1156,7 +1242,24 @@ function initHost(){
   window.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return; if(e.key==='x'||e.key==='X') strike(); });
   document.body.addEventListener('click',()=>{ if(SETTINGS.hostSound) ac()&&AC.resume(); },{once:true});
 }
-function setConn(on){ const p=$('#connPill'); p.textContent=on?'Board: connected':'Board: not connected'; p.classList.toggle('on',on); }
+let LINKED=false, relayState='';
+let LASTSEEN=0;
+function setConn(on){ if(on) LASTSEEN=Date.now(); LINKED=LINKED||on; updPill(); }
+function updPill(){
+  const p=$('#connPill'); const room=RELAY.room;
+  let t='TV: not linked';
+  if(LINKED) t=room?`TV linked · ${room}`:'TV linked';
+  else if(room) t= relayState==='nolib'?'Can\'t reach internet relay':`Looking for TV ${room}…`;
+  p.textContent=t; p.classList.toggle('on',LINKED);
+  $('#linkCard').classList.toggle('hidden',LINKED);
+  $('#linkMsg').textContent = room&&!LINKED ? (relayState==='online'?`Waiting for the TV showing ${room}… (make sure the TV page is open)`:'Connecting…') : '';
+}
+function linkRoom(code){
+  try{ localStorage.setItem(CH+':hostroom',code); }catch(e){}
+  LINKED=false; $('#roomIn').value=code; $('#roomIn2').value=code;
+  relayJoin(code,['h'],st=>{ relayState=st; updPill(); },()=>push());
+  updPill();
+}
 function parseMults(){ const a=$('#sMults').value.split(/[ ,]+/).map(Number).filter(n=>n>0); return a.length?a:[1,1,2,3]; }
 function applySettings(){ SETTINGS.autoStrike=$('#sAutoStrike').checked; SETTINGS.hostSound=$('#sHostSound').checked; SETTINGS.source=$('#sSource').value; save(); fillPick(); }
 function fillPick(){ const P=pools().main; $('#pickQ').innerHTML='<option value="">Pick a question…</option>'+P.map(q=>`<option value="${esc(q.id)}">${esc(q.q)}</option>`).join(''); }
@@ -1164,18 +1267,28 @@ function fillPick(){ const P=pools().main; $('#pickQ').innerHTML='<option value=
 /* =====================================================================
    BOARD
    ===================================================================== */
-let B=null, BLAYOUT='', bannerTimer=null, lastTick=-1;
+let B=null, BLAYOUT='', bannerTimer=null, lastTick=-1, CLOCK=0;
 function initBoard(){
   document.title='Survey Showdown — Board';
   $('#board').classList.remove('hidden');
   $('#unlock').onclick=()=>{ ac()&&AC.resume(); $('#unlock').classList.add('hidden'); const d=document.documentElement; (d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d); };
   $('#board').ondblclick=()=>{ const d=document.documentElement; if(!document.fullscreenElement) (d.requestFullscreen||d.webkitRequestFullscreen).call(d); else document.exitFullscreen(); };
-  onMsg(m=>{ if(m.type==='state'){ $('#bWait').classList.add('hidden'); const prev=B; B=m.state; renderBoard(prev); if(m.fx) playFx(m.fx); } });
+  onMsg(m=>{ if(m.type==='state'){
+    if(!m._retained && m.now) CLOCK=Date.now()-m.now;
+    $('#bWait').classList.add('hidden'); $('#join').classList.add('hidden');
+    const prev=B; B=m.state; renderBoard(prev); if(m.fx && !m._retained) playFx(m.fx); } });
+  let room=localStorage.getItem(CH+':room');
+  if(!room||!/^[A-Z]{4}$/.test(room)){ const L='ABCDEFGHJKMNPQRSTUVWXYZ'; room=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join(''); try{ localStorage.setItem(CH+':room',room); }catch(e){} }
+  $('#joinCode').textContent=room; $('#roomTag').textContent='TV code '+room;
+  $('#joinUrl').textContent=location.href.split('#')[0].replace(/^https?:\/\//,'');
+  relayJoin(room,['s'],st=>{ $('#joinStat').textContent= st==='online'?'Ready — waiting for your phone…': st==='nolib'?'Can\'t reach the internet. Check this TV\'s Wi-Fi.':'Connecting…'; },()=>send({type:'hello',from:'board'}));
   try{ const s=JSON.parse(localStorage.getItem(CH+':state')||'null'); if(s){B=s; renderBoard(null);} }catch(e){}
+  if(!B) $('#join').classList.remove('hidden');
   const hello=()=>send({type:'hello',from:'board'}, window.opener);
   hello(); setTimeout(hello,600); setTimeout(hello,2000);
   window.addEventListener('resize',sizeConfetti); sizeConfetti();
   setInterval(boardTimer,100);
+  setInterval(()=>send({type:'ping',from:'board'}),5000);
 }
 const XSVG='<svg viewBox="0 0 100 100"><path d="M18 18 L82 82 M82 18 L18 82" stroke="#ff2a4d" stroke-width="16" stroke-linecap="round"/></svg>';
 function teamBox(i){ const t=B.teams[i]; const r=B.round; const c=r&&r.control===i&&r.phase!=='over'; return `<div class="bteam ${c?'ctrl':''}" id="bt${i}"><div class="tag">PLAYING</div><div class="nm">${esc(t.name)}</div><div class="sc">${t.score}</div></div>`; }
@@ -1236,7 +1349,7 @@ function renderLightning(prev,key){
 }
 function boardTimer(){
   if(!B||B.view!=='fm'||!B.fm) return; const el=$('#lTimer'); if(!el) return;
-  const left=timerLeft(B.fm.timer); const s=Math.ceil(left);
+  const left=timerLeft(B.fm.timer,CLOCK); const s=Math.ceil(left);
   el.textContent=s; el.classList.toggle('low',s<=5);
   if(B.fm.timer.endsAt && s!==lastTick){ if(s<=5&&s>0) SFX.tick(); lastTick=s; }
 }
@@ -1290,7 +1403,9 @@ function confetti(ms){
 }
 
 /* ===================================================================== */
-if(IS_BOARD) initBoard(); else initHost();
+if(IS_BOARD) initBoard();
+else if(ROLE==='host') initHost();
+else $('#chooser').classList.remove('hidden');
 window.addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
