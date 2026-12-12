@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survey Showdown</title>
+<style>
+:root{
+  --bg:#0b0820; --panel:#17123a; --panel2:#211a50; --line:#3a2f80;
+  --tile1:#1c4fd8; --tile2:#0d2a8a; --gold:#ffc83d; --gold2:#ff9f1c;
+  --red:#ff2a4d; --green:#2bd97c; --text:#f4f2ff; --muted:#a59fd0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--panel2);color:var(--text);border:1px solid var(--line);transition:transform .05s,background .15s}
+button:hover{background:#2c2368}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#1b1030;border:0;font-weight:800}
+button.danger{background:linear-gradient(180deg,#ff4d6a,#d0102f);border:0;font-weight:800}
+button.good{background:linear-gradient(180deg,#3ef09a,#13a85a);border:0;color:#062414;font-weight:800}
+input,textarea,select{font:inherit;background:#0f0b2a;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+.hidden{display:none!important}
+
+/* ================= HOST ================= */
+#host{max-width:1300px;margin:0 auto;padding:16px}
+.hbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.logo{font-weight:900;font-size:22px;letter-spacing:1px;background:linear-gradient(90deg,var(--gold),#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.pill.on{color:#062414;background:var(--green);border-color:var(--green)}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:10px}
+.team.ctrl{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,200,61,.25)}
+.team .nm{font-weight:800}
+.team .sc{font-size:34px;font-weight:900;color:var(--gold)}
+.team .adj button{padding:4px 8px;font-size:12px}
+.status{font-size:15px;line-height:1.4;padding:10px 12px;border-radius:12px;background:#0f0b2a;border:1px dashed var(--line);margin-bottom:10px}
+.status b{color:var(--gold)}
+.bigin{display:flex;gap:8px}
+.bigin input{flex:1;font-size:20px;padding:14px}
+.bigin button{font-size:18px}
+.feedback{min-height:24px;margin-top:8px;font-weight:700}
+.feedback.ok{color:var(--green)} .feedback.bad{color:var(--red)} .feedback.warn{color:var(--gold)}
+.strikes{display:flex;gap:6px;align-items:center}
+.strikes span{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:900;background:#0f0b2a;border:1px solid var(--line);color:#3a2f80}
+.strikes span.on{background:var(--red);color:#fff;border-color:var(--red)}
+.alist{display:flex;flex-direction:column;gap:6px}
+.arow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%}
+.arow .n{width:26px;height:26px;border-radius:50%;background:var(--tile2);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.arow .t{flex:1;font-weight:700}
+.arow .al{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.arow .p{font-weight:900;color:var(--gold)}
+.arow.rev{opacity:.45;background:#0f0b2a}
+.arow.rev .t{text-decoration:line-through}
+.qtext{font-size:20px;font-weight:800;margin-bottom:8px}
+.small{font-size:12px;color:var(--muted)}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button.act{background:var(--gold);color:#1b1030;font-weight:800;border-color:var(--gold)}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.setup-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+textarea{width:100%;min-height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.fmtable{width:100%;border-collapse:separate;border-spacing:0 6px}
+.fmtable td{vertical-align:middle;padding:2px 4px}
+.fmtable .q{font-weight:700;font-size:14px}
+.fmtable input.ans{width:100%}
+.fmtable input.pts{width:70px;text-align:center;font-weight:800}
+.fmtable .m{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.fmtot{font-size:28px;font-weight:900;color:var(--gold)}
+.timer-h{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums}
+kbd{background:#0f0b2a;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
+
+/* ================= BOARD ================= */
+#board{position:fixed;inset:0;overflow:hidden;
+  background:
+   radial-gradient(ellipse at 50% -10%,rgba(120,80,255,.55),transparent 60%),
+   radial-gradient(ellipse at 10% 110%,rgba(255,60,160,.35),transparent 50%),
+   radial-gradient(ellipse at 90% 110%,rgba(40,200,255,.30),transparent 50%),
+   #07051a;
+  font-family:"Arial Black","Arial Bold",Impact,system-ui,sans-serif;}
+#board .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.035) 0 6deg,transparent 6deg 14deg);animation:spin 120s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:2.5vh 3vw;gap:2vh}
+.btitle{font-size:3.4vw;letter-spacing:.3vw;text-transform:uppercase;background:linear-gradient(180deg,#fff6c9,var(--gold) 45%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .4vw 0 #5a1d8a) drop-shadow(0 0 2vw rgba(255,180,60,.4));text-align:center;line-height:1.05}
+.bround{font-size:1.5vw;color:#fff;letter-spacing:.3vw;text-transform:uppercase;opacity:.85}
+.bround .mult{color:var(--gold);margin-left:1vw}
+.bq{font-family:system-ui,"Segoe UI",Arial,sans-serif;font-weight:800;font-size:2.4vw;text-align:center;max-width:85vw;text-shadow:0 .2vw .6vw rgba(0,0,0,.6);min-height:3vw}
+.bmain{display:grid;grid-template-columns:14vw 1fr 14vw;gap:2vw;width:100%;flex:1;min-height:0;align-items:center}
+.bteam{display:flex;flex-direction:column;align-items:center;gap:1vh;padding:2vh 1vw;border-radius:1.5vw;background:rgba(10,6,40,.7);border:.25vw solid #3a2f80;transition:all .3s}
+.bteam.ctrl{border-color:var(--gold);box-shadow:0 0 3vw rgba(255,200,61,.55)}
+.bteam .nm{font-size:1.4vw;text-align:center;text-transform:uppercase;word-break:break-word}
+.bteam .sc{font-size:5vw;color:var(--gold);text-shadow:0 0 1.5vw rgba(255,200,61,.5)}
+.bteam .tag{font-size:.9vw;color:#1b1030;background:var(--gold);padding:.3vw .8vw;border-radius:99px;visibility:hidden}
+.bteam.ctrl .tag{visibility:visible}
+.bcenter{display:flex;flex-direction:column;align-items:center;gap:1.6vh;height:100%;justify-content:center}
+.bank{font-size:3.6vw;min-width:12vw;text-align:center;padding:.4vw 2vw;border-radius:1vw;background:linear-gradient(180deg,#1a1150,#0a0628);border:.3vw solid var(--gold);color:#fff;box-shadow:0 0 2vw rgba(255,200,61,.35)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);grid-auto-flow:column;gap:1.1vw;width:100%;padding:1.2vw;border-radius:1.6vw;background:linear-gradient(180deg,#2a1d70,#120a3a);border:.35vw solid #6b55ff;box-shadow:0 0 4vw rgba(107,85,255,.45),inset 0 0 2vw rgba(0,0,0,.6);flex:1;max-height:62vh}
+.tile{perspective:80vw;min-height:0}
+.tile .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.tile.rev .in{transform:rotateX(180deg)}
+.tile .f,.tile .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:.8vw;display:flex;align-items:center}
+.tile .f{background:linear-gradient(180deg,var(--tile1),var(--tile2));border:.2vw solid #7fa6ff;justify-content:center;box-shadow:inset 0 .3vw 0 rgba(255,255,255,.25)}
+.tile .f .num{width:5vw;height:5vw;max-height:80%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#4f86ff,#0b1f6b);border:.25vw solid #bcd0ff;font-size:2.6vw;color:#fff}
+.tile.empty .f{background:linear-gradient(180deg,#14104a,#0b0830);border-color:#2a2370;box-shadow:none}
+.tile.empty .f .num{display:none}
+.tile .b{transform:rotateX(180deg);background:linear-gradient(180deg,#ffe58a,var(--gold) 50%,#f39c12);border:.2vw solid #fff3c4;color:#1b1030;padding:0 0 0 1.4vw;overflow:hidden}
+.tile .b .at{flex:1;font-size:2vw;text-transform:uppercase;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .b .ap{height:100%;min-width:6.5vw;display:grid;place-items:center;font-size:2.8vw;background:#1b1030;color:var(--gold)}
+.tile.flash .b{animation:flash .9s}
+@keyframes flash{0%,100%{filter:none}30%{filter:brightness(1.6)}}
+.bstrikes{display:flex;gap:1vw;height:4vw}
+.bstrikes span{font-size:3.4vw;color:var(--red);text-shadow:0 0 1vw rgba(255,42,77,.8);line-height:1}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;transition:all .4s cubic-bezier(.3,1.5,.5,1);font-size:6vw;text-transform:uppercase;text-align:center;color:#fff;padding:2vw 5vw;border-radius:2vw;background:linear-gradient(180deg,#ff3d8b,#7a1bd6);border:.4vw solid #fff;box-shadow:0 0 6vw rgba(255,61,139,.7);white-space:nowrap;z-index:5}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner small{display:block;font-size:2vw;opacity:.9}
+.xover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2vw;pointer-events:none;z-index:6;opacity:0}
+.xover.show{animation:xpop 1.5s ease forwards}
+.xover .x{width:18vw;height:18vw;border:1.2vw solid var(--red);border-radius:2vw;display:grid;place-items:center;background:rgba(40,0,10,.75);box-shadow:0 0 6vw rgba(255,42,77,.9)}
+.xover .x svg{width:80%;height:80%}
+@keyframes xpop{0%{opacity:0;transform:scale(2)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.bsplash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh}
+.bsplash .btitle{font-size:8vw}
+.bsplash .vs{display:flex;align-items:center;gap:4vw}
+.bsplash .vs .bteam{min-width:24vw}
+.bsplash .vsx{font-size:5vw;color:#ff5fa2}
+.winner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;z-index:4;background:radial-gradient(circle,rgba(255,200,61,.25),rgba(7,5,26,.92) 60%)}
+.winner .w1{font-size:3vw;color:#fff;letter-spacing:.4vw}
+.winner .w2{font-size:8vw;text-align:center}
+.winner .w3{font-size:4vw;color:var(--gold)}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:7}
+.unlock{position:fixed;inset:0;z-index:20;background:rgba(5,3,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;cursor:pointer;font-family:system-ui,sans-serif;text-align:center}
+.unlock .big{font-size:4vw;font-weight:900;color:var(--gold)}
+.unlock .sm{font-size:1.6vw;color:var(--muted)}
+.wait{position:absolute;bottom:1.5vh;right:2vw;font:600 1vw system-ui,sans-serif;color:var(--muted)}
+/* lightning */
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;width:100%;padding:1.5vw;border-radius:1.6vw;background:linear-gradient(180deg,#2a1d70,#120a3a);border:.35vw solid #6b55ff;box-shadow:0 0 4vw rgba(107,85,255,.45)}
+.lcol{display:flex;flex-direction:column;gap:1vw}
+.lrow{display:flex;height:6.4vh;border-radius:.7vw;overflow:hidden;background:linear-gradient(180deg,var(--tile1),var(--tile2));border:.2vw solid #7fa6ff}
+.lrow .la{flex:1;display:flex;align-items:center;padding:0 1.2vw;font-size:2vw;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .lp{width:6vw;display:grid;place-items:center;font-size:2.4vw;background:#0a0628;color:var(--gold)}
+.lrow.pop .la,.lrow.ppop .lp{animation:flash .9s}
+.lfoot{display:flex;align-items:center;justify-content:center;gap:4vw;width:100%}
+.ltot{font-size:2vw;color:#fff;text-align:center}
+.ltot b{display:block;font-size:5vw;color:var(--gold)}
+.ltimer{font-size:7vw;color:#fff;min-width:12vw;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 0 2vw rgba(255,255,255,.5)}
+.ltimer.low{color:var(--red);text-shadow:0 0 2vw rgba(255,42,77,.8)}
+</style>
+</head>
+<body>
+
+<!-- ======================= HOST ======================= -->
+<div id="host" class="hidden">
+  <div class="hbar">
+    <div class="logo">SURVEY SHOWDOWN · HOST</div>
+    <span id="connPill" class="pill">Board: not connected</span>
+    <div style="flex:1"></div>
+    <button class="primary" id="openBoardBtn">📺 Open TV Board</button>
+    <button id="undoBtn" title="Undo last action">↶ Undo</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-tab="game" class="act">Main Game</button>
+    <button data-tab="fm">Lightning Round</button>
+    <button data-tab="setup">Setup & Questions</button>
+    <button data-tab="help">How to Play</button>
+  </div>
+
+  <!-- MAIN GAME -->
+  <section id="tab-game">
+    <div class="grid">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>Scores</h3>
+          <div class="teams" id="hTeams"></div>
+          <div class="row" style="margin-top:10px">
+            <span class="small">Round <b id="hRound"></b> · <span id="hMult"></span> · First to <b id="hTarget"></b></span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Play</h3>
+          <div class="status" id="hStatus"></div>
+          <div class="bigin">
+            <input id="ansInput" placeholder="Type the answer they said, press Enter" autocomplete="off">
+            <button class="primary" id="ansBtn">Check</button>
+          </div>
+          <div class="feedback" id="feedback"></div>
+          <div class="row" style="margin-top:10px">
+            <button class="danger" id="strikeBtn">✕ Wrong (Strike)</button>
+            <div class="strikes" id="hStrikes"><span>X</span><span>X</span><span>X</span></div>
+          </div>
+          <div class="row" id="phaseBtns" style="margin-top:12px"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>Survey (only you can see this) · click an answer to reveal it</h3>
+          <div class="qtext" id="hQuestion"></div>
+          <div class="alist" id="hAnswers"></div>
+          <div class="row" style="margin-top:12px">
+            <label class="chk"><input type="checkbox" id="showQ" checked> Show question on TV</label>
+            <button id="swapQ">🔀 Different question</button>
+            <select id="pickQ" style="max-width:260px"><option value="">Pick a question…</option></select>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <span class="small">Bank: <b id="hBank" style="color:var(--gold);font-size:18px"></b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIGHTNING ROUND -->
+  <section id="tab-fm" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h3>Lightning Round — 5 quick questions · two players · reach <span id="fmTargetLbl">200</span></h3>
+        <div class="row" style="margin-bottom:10px">
+          <button class="primary" id="fmStart">▶ Start Lightning Round (new questions)</button>
+          <span class="small" id="fmFor"></span>
+        </div>
+        <div class="tabs" id="fmPlayerTabs">
+          <button data-p="0" class="act">Player 1</button>
+          <button data-p="1">Player 2</button>
+        </div>
+        <table class="fmtable" id="fmTable"></table>
+        <div class="row" style="margin-top:10px">
+          <button class="danger" id="fmDup">🔁 Duplicate! (buzz)</button>
+          <button id="fmRevealAll">Reveal all for this player</button>
+          <label class="chk"><input type="checkbox" id="fmHideP1" checked> Hide Player 1's answers on TV while Player 2 plays</label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Timer & total</h3>
+        <div class="row" style="align-items:flex-end;gap:20px">
+          <div><div class="small">Time</div><div class="timer-h" id="fmTimerH">20</div></div>
+          <div><div class="small">Total on board</div><div class="fmtot" id="fmTotH">0</div></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="good" id="fmTStart">▶ Start timer</button>
+          <button id="fmTPause">⏸ Pause</button>
+          <button id="fmTReset">↺ Reset</button>
+          <input type="number" id="fmTDur" style="width:80px" min="5" max="120"> <span class="small">seconds</span>
+        </div>
+        <p class="small" style="margin-top:14px">Tip: Player 2 leaves the room (or covers their ears) while Player 1 answers. Type each answer — points fill in automatically from the survey, and you can change them. Click <b>Reveal</b> to show each answer then its points on TV. If Player 2 repeats an answer, hit <b>Duplicate</b> and they must give another.</p>
+        <div class="row" style="margin-top:10px">
+          <button id="fmShowTV">📺 Show Lightning board on TV</button>
+          <button id="fmBackTV">↩ Back to main board</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section id="tab-setup" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h3>New game</h3>
+        <div class="setup-grid">
+          <label>Family 1 name<input id="sT1" value="The Smiths"></label>
+          <label>Family 2 name<input id="sT2" value="The Joneses"></label>
+          <label>Points to win<input id="sTarget" type="number" value="300"></label>
+          <label>Lightning Round goal<input id="sFmTarget" type="number" value="200"></label>
+          <label>Round multipliers (comma separated)<input id="sMults" value="1,1,2,3"></label>
+          <label>Questions to use
+            <select id="sSource"><option value="both">Built-in + my questions</option><option value="mine">Only my questions</option><option value="builtin">Only built-in</option></select>
+          </label>
+        </div>
+        <p class="small">Multipliers: round 1 = ×1, round 2 = ×1, round 3 = ×2 (double), round 4+ = ×3 (triple). The last number repeats for every later round.</p>
+        <label class="chk" style="margin:8px 0"><input type="checkbox" id="sAutoStrike"> Auto-strike when a typed answer isn't on the board</label>
+        <label class="chk" style="margin:8px 0"><input type="checkbox" id="sHostSound"> Also play sounds on this (host) screen</label>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" id="newGameBtn">Start New Game</button>
+          <button id="saveNamesBtn">Update names/settings only</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>My own questions</h3>
+        <p class="small">One question per block, blank line between blocks. First line is the question. Each answer line: <kbd>Answer | other way to say it | another = points</kbd>. Most popular first, up to 8 answers.</p>
+        <textarea id="customQ" placeholder="Name something Grandma always says.
+Eat more | you're too skinny = 35
+Be careful = 22
+Call me | call your grandma = 15
+Back in my day = 12
+Wear a coat | jacket = 8"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="primary" id="saveCustom">Save my questions</button>
+          <span class="small" id="customMsg"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section id="tab-help" class="hidden">
+    <div class="card" style="line-height:1.6">
+      <h3>Getting it on the TV</h3>
+      <ol>
+        <li>Open this file in <b>Google Chrome</b> on a laptop or computer. This window is your private <b>host screen</b>.</li>
+        <li>Click <b>📺 Open TV Board</b>. A second tab/window opens with the game board.</li>
+        <li>Put that board on the TV, using whichever setup you have:
+          <ul>
+            <li><b>Chromecast / Google TV:</b> in the board tab, open Chrome's ⋮ menu → <b>Cast…</b> → Sources → <b>Cast tab</b>, then pick your TV. Then switch back to the host tab. Only the board tab goes to the TV.</li>
+            <li><b>HDMI cable or wireless display (extended screen):</b> drag the board window onto the TV and click it to go full screen.</li>
+            <li><b>Apple TV / AirPlay:</b> use "Use as Separate Display" (not Mirror), then drag the board window onto the TV.</li>
+          </ul></li>
+        <li>Click once on the board to turn on sound and go full screen.</li>
+      </ol>
+      <p class="small">Don't mirror your whole screen, or everyone will see the answers on your host screen.</p>
+      <h3>How a round works</h3>
+      <ol>
+        <li><b>Face-off:</b> one player from each family comes up. Read the question; whoever buzzes first answers. Type it. If it's on the board, it flips over. If the other player gives a higher answer, they win. Then press <b>Give control</b> for the family that wins the face-off (they choose to play or pass).</li>
+        <li><b>Play:</b> the controlling family answers one at a time. Correct answers flip over and add points to the bank. Wrong answers get a strike (✕).</li>
+        <li><b>3 strikes → Steal:</b> the other family talks it over and gives ONE answer. If it's on the board, they steal the whole bank. If not, the bank goes to the family that had control.</li>
+        <li>If the controlling family clears the board before 3 strikes, they win the bank.</li>
+        <li>Round 3 is worth double, round 4 and after triple. First family to <b>300</b> wins.</li>
+        <li><b>Lightning Round:</b> two players from the winning family answer 5 quick questions each (20 seconds, then 25 seconds). Together they need <b>200</b> points to win the big prize.</li>
+      </ol>
+      <h3>Shortcuts</h3>
+      <p><kbd>Enter</kbd> in the answer box = check answer · <kbd>X</kbd> key (when not typing) = strike · mistakes can be fixed with <b>↶ Undo</b> or the ±points buttons. Fuzzy matching catches typos and plurals; if it misses, click the right answer on the survey list.</p>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= BOARD ======================= -->
+<div id="board" class="hidden">
+  <div class="rays"></div>
+  <div id="bView"></div>
+  <div class="xover" id="xover"></div>
+  <div class="banner" id="banner"></div>
+  <canvas id="confetti"></canvas>
+  <div class="wait" id="bWait">Waiting for host…</div>
+  <div class="unlock" id="unlock">
+    <div class="big">Click to start</div>
+    <div class="sm">Turns on sound and goes full screen</div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   SURVEY DATA  —  "Answer | alias | alias = points"
+   ===================================================================== */
+const BUILTIN_MAIN = `
+Name something people do right after waking up.
+Check their phone | phone | look at phone = 31
+Go to the bathroom | pee | toilet | bathroom = 22
+Brush teeth | teeth = 15
+Make coffee | coffee = 12
+Shower | take a shower = 9
+Stretch = 5
+Hit snooze | snooze | alarm = 4
+
+Name a food people bring to a picnic.
+Sandwiches | sandwich = 30
+Hot dogs | hotdog = 18
+Hamburgers | burger | burgers = 14
+Potato salad = 11
+Fried chicken | chicken = 9
+Watermelon = 8
+Chips | potato chips = 6
+
+Name something you'd find in a junk drawer.
+Batteries | battery = 24
+Rubber bands | elastic | elastics = 19
+Pens | pen | pencil | pencils = 17
+Tape = 12
+Keys | key = 10
+Scissors = 8
+Takeout menus | menu | menus = 5
+
+Name an animal you'd see on a farm.
+Cow | cows = 35
+Pig | pigs = 22
+Horse = 15
+Chicken | hen | rooster = 13
+Sheep | lamb = 8
+Goat = 5
+
+Name something people are afraid of.
+Spiders | spider = 28
+Heights = 21
+Snakes | snake = 16
+Death | dying = 11
+Clowns | clown = 8
+The dark | dark = 7
+Flying | planes | airplane = 5
+
+Name a reason you might be late for work.
+Traffic = 38
+Overslept | slept in | alarm = 27
+Car trouble | car | flat tire = 12
+The kids | kids | children = 9
+Weather | snow | rain = 6
+Lost keys | keys = 4
+
+Name something people bring to the beach.
+Towel = 32
+Sunscreen | sunblock | lotion = 25
+Umbrella = 14
+Cooler | drinks = 10
+Beach chair | chair = 8
+A book | book = 5
+Sunglasses = 4
+
+Name a job where you wear a uniform.
+Police officer | police | cop = 30
+Nurse | doctor = 21
+Firefighter | fireman = 16
+Military | soldier | army = 13
+Mail carrier | mailman | postman = 8
+Pilot = 6
+Chef | cook = 4
+
+Name something that has keys.
+Piano = 34
+Computer | keyboard | laptop = 28
+Car = 14
+House | door | lock = 12
+Typewriter = 6
+Map = 3
+
+Name a place where you have to be quiet.
+Library = 45
+Church | temple | mosque = 20
+Hospital = 12
+Movie theater | movies | cinema = 9
+Funeral = 6
+Exam room | test | exam | classroom = 4
+
+Name something people do on a first date.
+Go to dinner | dinner | eat | restaurant = 41
+Watch a movie | movie | movies = 25
+Talk = 10
+Kiss = 9
+Take a walk | walk = 6
+Get coffee | coffee = 5
+
+Name a pizza topping.
+Pepperoni = 39
+Sausage = 17
+Mushrooms = 13
+Extra cheese | cheese = 10
+Onions = 7
+Peppers | green peppers = 6
+Pineapple = 5
+Olives = 3
+
+Name something you plug in.
+Phone charger | charger | phone = 29
+Lamp | light = 18
+TV | television = 15
+Toaster = 10
+Computer | laptop = 9
+Hair dryer | blow dryer = 8
+Microwave = 6
+
+Name a sport played with a ball.
+Football = 30
+Basketball = 24
+Baseball = 18
+Soccer = 14
+Tennis = 7
+Golf = 4
+Volleyball = 3
+
+Name something that gets passed around the dinner table.
+Salt | pepper | salt and pepper = 33
+Bread | rolls | buns = 22
+Potatoes | mashed potatoes = 13
+Butter = 10
+Gravy = 9
+Salad = 6
+Vegetables | veggies = 4
+
+Name something people lose all the time.
+Keys = 44
+Phone = 18
+Glasses | sunglasses = 12
+The remote | remote = 10
+Wallet | purse = 7
+Socks | sock = 5
+
+Name something you do at a birthday party.
+Eat cake | cake = 35
+Sing | happy birthday = 22
+Open presents | presents | gifts = 17
+Blow out candles | candles = 12
+Play games | games = 7
+Dance = 4
+
+Name a breakfast food.
+Eggs = 33
+Pancakes = 21
+Bacon = 16
+Cereal = 12
+Waffles = 8
+Toast = 5
+Oatmeal = 3
+
+Name something associated with winter.
+Snow = 47
+Cold = 18
+Christmas | holidays = 12
+Ice | skating = 8
+Coats | jacket | coat = 7
+Snowman = 4
+
+Name a chore kids hate doing.
+Dishes = 31
+Clean their room | room | clean room = 26
+Take out the trash | trash | garbage = 18
+Laundry = 10
+Vacuum = 7
+Mow the lawn | mow | lawn = 5
+
+Name something you'd see at a circus.
+Clowns = 38
+Elephants = 20
+Lions | tigers = 14
+Acrobats | trapeze = 12
+Ringmaster = 6
+Popcorn = 4
+
+Name a reason people go to the mall.
+Shopping | shop | clothes = 44
+Eat | food court | food = 17
+Walk | exercise = 10
+Movies = 9
+Hang out | friends = 8
+Buy gifts | gifts = 5
+
+Name something people do while stuck in traffic.
+Listen to music | music | radio | sing = 34
+Check phone | text | phone = 22
+Honk = 13
+Yell | curse | swear = 11
+Eat = 6
+Pick their nose | pick nose = 5
+Daydream | sleep = 3
+
+Name a fruit that's red.
+Apple = 38
+Strawberry = 30
+Cherry = 18
+Raspberry = 6
+Watermelon = 4
+Pomegranate = 2
+
+Name something a dog does that a cat doesn't.
+Bark = 40
+Fetch = 24
+Go for walks | walk = 12
+Wag its tail | wag | wag tail = 10
+Drool = 6
+Come when called | obey | listen = 4
+
+Name a place you'd hate to get stuck.
+Elevator = 41
+Traffic = 18
+Airport = 12
+Bathroom | toilet = 9
+Desert island | island = 7
+Jail | prison = 5
+
+Name something associated with Halloween.
+Candy = 39
+Costumes = 25
+Pumpkins | jack o lantern = 16
+Ghosts = 8
+Witches = 5
+Trick or treating | trick or treat = 4
+
+Name something you need to make a sandwich.
+Bread = 52
+Meat | ham | turkey = 16
+Cheese = 10
+Mayo | mayonnaise | mustard = 9
+Lettuce = 6
+Knife = 3
+
+Name a popular vacation spot.
+Hawaii = 25
+Florida | disney = 22
+Mexico | cancun = 16
+Las Vegas | vegas = 12
+Paris | france = 9
+Caribbean | bahamas | jamaica = 7
+Europe = 5
+Italy = 3
+
+Name something you hope never happens at your wedding.
+Get left at the altar | left at the altar | jilted | runaway bride = 36
+Bad weather | rain = 18
+Fall | trip = 14
+Someone objects | objection = 12
+Drunk guests | drunk = 9
+Ex shows up | ex = 6
+
+Name something people do at the gym.
+Lift weights | weights | lift = 38
+Run | treadmill = 24
+Sweat = 12
+Stretch = 9
+Swim = 7
+Take selfies | selfie | pictures = 5
+`;
+
+const BUILTIN_FM = `
+Name something people put on a hot dog.
+Mustard = 35
+Ketchup = 30
+Relish = 14
+Onions = 9
+Chili = 6
+Sauerkraut = 4
+
+Name something you find in a bathroom.
+Toilet = 35
+Toothbrush | toothpaste = 18
+Towel = 14
+Soap = 12
+Shower | tub | bath = 10
+Mirror = 6
+
+Name a popular pet.
+Dog = 48
+Cat = 33
+Fish = 8
+Hamster = 5
+Bird | parrot = 4
+
+Name something that's yellow.
+The sun | sun = 34
+Banana = 28
+Lemon = 14
+School bus | bus = 10
+Taxi | cab = 6
+Corn = 4
+
+Name something you take on a camping trip.
+Tent = 40
+Sleeping bag = 20
+Flashlight = 14
+Food = 10
+Bug spray | repellent = 6
+Matches | lighter = 5
+
+Name an instrument in a band.
+Drums = 36
+Guitar = 32
+Bass = 10
+Piano | keyboard = 9
+Trumpet | horn = 6
+Saxophone | sax = 5
+
+Name something you do before going to bed.
+Brush teeth | teeth = 42
+Read = 15
+Bathroom | pee = 13
+Shower | bath = 10
+Pray = 7
+Set alarm | alarm = 6
+
+Name a type of weather.
+Rain = 35
+Snow = 25
+Sunny | sun = 18
+Windy | wind = 9
+Thunderstorm | storm | thunder = 8
+Hail = 3
+
+Name a vegetable kids hate.
+Broccoli = 40
+Brussels sprouts | brussel sprouts | sprouts = 22
+Spinach = 12
+Peas = 10
+Carrots = 6
+Cauliflower = 5
+
+Name something with wheels.
+Car = 44
+Bike | bicycle = 22
+Truck = 11
+Skateboard = 8
+Bus = 6
+Wagon = 4
+
+Name something you'd find in a classroom.
+Desk = 30
+Chalkboard | whiteboard | board = 24
+Teacher = 15
+Books = 11
+Pencil | pen = 8
+Students | kids = 7
+
+Name something people collect.
+Stamps = 30
+Coins = 28
+Cards | baseball cards = 14
+Dolls = 9
+Shoes = 6
+Art = 4
+
+Name a holiday.
+Christmas = 52
+Thanksgiving = 18
+Halloween = 12
+Easter = 8
+New Years | new year = 6
+Fourth of July | july 4th | independence day = 3
+
+Name something that's hot.
+The sun | sun = 36
+Fire = 26
+Stove | oven = 14
+Coffee = 9
+Hot peppers | pepper | chili = 6
+Summer = 5
+
+Name something you wear on your head.
+Hat = 55
+Baseball cap | cap = 16
+Helmet = 10
+Wig = 8
+Headband = 5
+Crown = 3
+
+Name something you'd see in a kitchen.
+Refrigerator | fridge = 34
+Stove | oven = 28
+Sink = 12
+Microwave = 10
+Dishes | plates = 8
+Toaster = 4
+
+Name a fast food item.
+Burger | hamburger = 41
+Fries | french fries = 28
+Chicken nuggets | nuggets = 12
+Pizza = 8
+Tacos = 6
+Milkshake | shake = 3
+
+Name a prize you might win at a carnival.
+Stuffed animal | teddy bear | bear = 58
+Goldfish | fish = 16
+Toy = 9
+Balloon = 6
+Candy = 5
+
+Name a color.
+Blue = 30
+Red = 26
+Green = 14
+Purple = 10
+Black = 8
+Yellow = 6
+Pink = 4
+
+Name something people drink in the morning.
+Coffee = 58
+Orange juice | juice = 18
+Water = 10
+Tea = 8
+Milk = 4
+`;
+
+function parseSurveys(txt, prefix){
+  const out=[]; const blocks=txt.replace(/\r/g,'').split(/\n\s*\n/);
+  blocks.forEach((b,bi)=>{
+    const lines=b.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(lines.length<2) return;
+    const q=lines[0]; const answers=[];
+    for(const ln of lines.slice(1)){
+      const m=ln.match(/^(.*?)(?:=|:)\s*(\d+)\s*$/);
+      if(!m) continue;
+      const parts=m[1].split('|').map(s=>s.trim()).filter(Boolean);
+      if(!parts.length) continue;
+      answers.push({text:parts[0],aliases:parts.slice(1),pts:parseInt(m[2],10)});
+    }
+    if(answers.length){
+      answers.sort((a,b)=>b.pts-a.pts);
+      out.push({id:prefix+bi+':'+q.slice(0,20),q,answers:answers.slice(0,8)});
+    }
+  });
+  return out;
+}
+
+/* =====================================================================
+   ANSWER MATCHING (fuzzy)
+   ===================================================================== */
+const STOP=new Set(['a','an','the','my','your','their','his','her','some','to','of','go','get','its']);
+function norm(s){
+  return (s||'').toLowerCase().replace(/[’']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim()
+    .split(' ').filter(w=>w&&!STOP.has(w)).map(sing).join(' ');
+}
+function sing(w){
+  if(w.length>4&&w.endsWith('ies')) return w.slice(0,-3)+'y';
+  if(w.length>4&&/(ches|shes|sses|xes|oes)$/.test(w)) return w.slice(0,-2);
+  if(w.length>3&&w.endsWith('s')&&!w.endsWith('ss')) return w.slice(0,-1);
+  return w;
+}
+function lev(a,b){
+  if(a===b) return 0; const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let prev=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}prev=cur;}
+  return prev[n];
+}
+function tol(len){return len>=7?2:len>=4?1:0}
+function scoreTerm(inp,term){
+  if(!inp||!term) return 0;
+  if(inp===term) return 100;
+  const I=' '+inp+' ', T=' '+term+' ';
+  if(I.includes(T)) return 90;                       // "i said batteries" contains "battery"
+  if(inp.length>=4 && T.includes(I)) return 80;      // "potato" within "potato salad"
+  if(lev(inp,term)<=tol(term.length)) return 75;     // typo
+  const iw=inp.split(' '), tw=term.split(' ');
+  if(tw.length===1){ for(const w of iw){ if(w.length>=4 && lev(w,term)<=tol(term.length)) return 65; } }
+  // all words of term fuzzily present
+  if(tw.length>1 && tw.every(t=>iw.some(w=>lev(w,t)<=tol(t.length)))) return 70;
+  return 0;
+}
+function matchAnswer(input, answers){
+  const inp=norm(input); let best={idx:-1,score:0};
+  answers.forEach((a,i)=>{
+    for(const t of [a.text,...(a.aliases||[])]){
+      const s=scoreTerm(inp,norm(t));
+      if(s>best.score) best={idx:i,score:s};
+    }
+  });
+  return best;
+}
+
+/* =====================================================================
+   SOUND (WebAudio, generated)
+   ===================================================================== */
+let AC=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){} } return AC; }
+function tone(freq,dur,type='sine',vol=.25,when=0,slide=0){
+  const c=ac(); if(!c) return; const t=c.currentTime+when;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t); if(slide) o.frequency.linearRampToValueAtTime(freq+slide,t+dur);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.05);
+}
+const SFX={
+  ding(){ tone(1046,.5,'triangle',.3); tone(1568,.7,'sine',.22,.09); tone(2093,.6,'sine',.1,.09); },
+  strike(){ tone(110,.9,'sawtooth',.35); tone(116,.9,'square',.18); tone(55,.9,'sawtooth',.25); },
+  reveal(){ tone(523,.25,'triangle',.15); },
+  award(){ [523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.25,i*.12)); },
+  win(){ const seq=[523,659,784,1046,784,1046,1318]; seq.forEach((f,i)=>{tone(f,.4,'triangle',.25,i*.15);tone(f/2,.4,'sine',.15,i*.15);}); },
+  dup(){ tone(400,.15,'square',.2); tone(400,.15,'square',.2,.22); },
+  zero(){ tone(180,.6,'sawtooth',.25,0,-60); },
+  timeup(){ tone(220,1.2,'square',.3); tone(233,1.2,'sawtooth',.2); },
+  tick(){ tone(1200,.05,'square',.08); },
+  steal(){ [392,392,523].forEach((f,i)=>tone(f,.25,'square',.18,i*.18)); }
+};
+
+/* =====================================================================
+   MESSAGING between host and board
+   ===================================================================== */
+const CH='survey-showdown-v1';
+let bc=null; try{ bc=new BroadcastChannel(CH); }catch(e){}
+const seen=new Set();
+function mkId(){ return Math.random().toString(36).slice(2)+Date.now().toString(36); }
+function onMsg(fn){
+  const handle=(m)=>{ if(!m||m.ch!==CH||seen.has(m.id)) return; seen.add(m.id); if(seen.size>500){seen.clear();} fn(m); };
+  if(bc) bc.onmessage=e=>handle(e.data);
+  window.addEventListener('message',e=>{ if(e.data&&e.data.ch===CH){ handle(e.data); if(e.data.from==='board'&&e.source) boardWin=e.source; } });
+  window.addEventListener('storage',e=>{ if(e.key===CH+':msg'&&e.newValue){ try{handle(JSON.parse(e.newValue));}catch(_){} } });
+}
+let boardWin=null;
+function send(msg, target){
+  msg.ch=CH; msg.id=mkId();
+  try{ bc&&bc.postMessage(msg); }catch(e){}
+  try{ if(target && !target.closed) target.postMessage(msg,'*'); }catch(e){}
+  try{ localStorage.setItem(CH+':msg',JSON.stringify(msg)); }catch(e){}
+}
+
+const IS_BOARD = location.hash.replace('#','')==='board';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* =====================================================================
+   HOST
+   ===================================================================== */
+let S=null;             // game state
+let HIST=[];            // undo stack
+let CUSTOM_TXT='';
+let SETTINGS={autoStrike:false,hostSound:false,source:'both'};
+
+function pools(){
+  const custom=parseSurveys(CUSTOM_TXT,'c');
+  const main = SETTINGS.source==='mine'?custom : SETTINGS.source==='builtin'?parseSurveys(BUILTIN_MAIN,'m') : [...parseSurveys(BUILTIN_MAIN,'m'),...custom];
+  const fm = SETTINGS.source==='mine'&&custom.length?custom : [...parseSurveys(BUILTIN_FM,'f'),...custom];
+  return {main: main.length?main:parseSurveys(BUILTIN_MAIN,'m'), fm};
+}
+function blankRound(q){ return {q, revealed:q.answers.map(()=>false), strikes:0, bank:0, control:null, phase:'faceoff', awardedTo:null, awardAmt:0}; }
+function newGame(t1,t2,target,fmTarget,mults){
+  S={ teams:[{name:t1,score:0},{name:t2,score:0}], target, fmTarget, mults, roundNo:1, used:[], showQ:true,
+      view:'title', round:null, winner:null, fm:null };
+  S.round=blankRound(pickQuestion());
+  save(); render(); push();
+}
+function mult(){ const m=S.mults; return m[Math.min(S.roundNo-1,m.length-1)]||1; }
+function pickQuestion(exceptId){
+  const P=pools().main; let avail=P.filter(q=>!S.used.includes(q.id)&&q.id!==exceptId);
+  if(!avail.length){ S.used=[]; avail=P.filter(q=>q.id!==exceptId); }
+  const q=avail[Math.floor(Math.random()*avail.length)]||P[0];
+  S.used.push(q.id); return JSON.parse(JSON.stringify(q));
+}
+function snap(){ HIST.push(JSON.stringify(S)); if(HIST.length>80) HIST.shift(); }
+function save(){ try{ localStorage.setItem(CH+':state',JSON.stringify(S)); localStorage.setItem(CH+':settings',JSON.stringify(SETTINGS)); localStorage.setItem(CH+':custom',CUSTOM_TXT);}catch(e){} }
+function push(fx){ send({type:'state',state:S,fx:fx||null}, boardWin); if(fx && SETTINGS.hostSound) playFx(fx); }
+function commit(fx){ save(); render(); push(fx); }
+
+function bankRaw(){ const r=S.round; return r.q.answers.reduce((s,a,i)=>s+(r.revealed[i]&&r._counted&&r._counted[i]?a.pts:0),0); }
+
+/* --- core actions --- */
+function revealIdx(i, viaSteal){
+  const r=S.round; if(r.revealed[i]) return;
+  snap();
+  r.revealed[i]=true;
+  r._counted=r._counted||r.q.answers.map(()=>false);
+  const scoring = r.phase==='faceoff'||r.phase==='play'||r.phase==='steal';
+  if(scoring){ r._counted[i]=true; r.bank=bankRaw()*mult(); }
+  S.view='round';
+  let fx={k:'reveal',idx:i,silent:!scoring};
+  if(r.phase==='steal'){ commit(fx); setTimeout(()=>award(1-r.control,true),1400); return; }
+  if(r.phase==='play' && r.revealed.every(Boolean)){ commit(fx); setTimeout(()=>award(r.control),1400); return; }
+  commit(fx);
+}
+function strike(){
+  const r=S.round; if(!r) return;
+  snap();
+  S.view='round';
+  if(r.phase==='faceoff'){ commit({k:'strike',n:1}); return; }
+  if(r.phase==='play'){
+    r.strikes=Math.min(3,r.strikes+1);
+    if(r.strikes>=3){ r.phase='steal'; commit({k:'strike',n:3,steal:true}); return; }
+    commit({k:'strike',n:r.strikes}); return;
+  }
+  if(r.phase==='steal'){ commit({k:'strike',n:1}); setTimeout(()=>award(r.control,false,true),1600); return; }
+  commit({k:'strike',n:1});
+}
+function giveControl(t){ snap(); const r=S.round; r.control=t; r.phase='play'; r.strikes=0; S.view='round'; commit({k:'control',t}); }
+function award(t, stolen, keep){
+  const r=S.round; if(r.phase==='over') return;
+  snap();
+  const amt=r.bank; S.teams[t].score+=amt; r.phase='over'; r.awardedTo=t; r.awardAmt=amt; r.bank=0;
+  let fx={k:'award',t,amt,stolen:!!stolen};
+  if(S.teams[t].score>=S.target && S.winner==null){ S.winner=t; fx={k:'award',t,amt,stolen:!!stolen,win:true}; }
+  commit(fx);
+}
+function nextRound(){
+  snap(); S.roundNo++; S.round=blankRound(pickQuestion()); S.view='round'; commit({k:'newround'});
+}
+function revealRest(){
+  const r=S.round; const hidden=r.revealed.map((v,i)=>v?-1:i).filter(i=>i>=0);
+  hidden.forEach((i,k)=>setTimeout(()=>{ r.revealed[i]=true; commit({k:'reveal',idx:i,silent:true}); },k*700));
+}
+function swapQuestion(id){
+  snap();
+  const r=S.round; let q;
+  if(id){ q=JSON.parse(JSON.stringify(pools().main.find(x=>x.id===id))); if(!S.used.includes(id)) S.used.push(id); }
+  else q=pickQuestion(r.q.id);
+  const keepPhase = r.phase==='over'?'faceoff':'faceoff';
+  S.round=blankRound(q); S.round.phase=keepPhase; commit({k:'newround'});
+}
+function submitAnswer(){
+  const inp=$('#ansInput'); const val=inp.value.trim(); if(!val) return;
+  const r=S.round; const fb=$('#feedback');
+  if(r.phase==='over'){ fb.className='feedback warn'; fb.textContent='Round is over — press Next Round.'; return; }
+  const m=matchAnswer(val,r.q.answers);
+  if(m.idx>=0 && !r.revealed[m.idx]){
+    fb.className='feedback ok'; fb.textContent=`✔ "${val}" → #${m.idx+1} ${r.q.answers[m.idx].text} (${r.q.answers[m.idx].pts})`;
+    inp.value=''; revealIdx(m.idx);
+  } else if(m.idx>=0){
+    fb.className='feedback warn'; fb.textContent=`"${val}" matches #${m.idx+1} ${r.q.answers[m.idx].text}, which is already up. Ask again or strike.`;
+  } else {
+    fb.className='feedback bad'; fb.textContent=`✕ "${val}" isn't on the board.` + (SETTINGS.autoStrike?' Strike!':' Press Strike, or click the right answer if I missed it.');
+    inp.value='';
+    if(SETTINGS.autoStrike) strike();
+  }
+  inp.focus();
+}
+
+/* --- host render --- */
+const $=s=>document.querySelector(s);
+function render(){
+  if(!S) return;
+  const r=S.round;
+  // teams
+  $('#hTeams').innerHTML=S.teams.map((t,i)=>`
+    <div class="team ${r&&r.control===i&&r.phase!=='over'?'ctrl':''}">
+      <div class="nm">${esc(t.name)} ${r&&r.control===i&&r.phase!=='over'?'· <span style="color:var(--gold)">in control</span>':''}</div>
+      <div class="sc">${t.score}</div>
+      <div class="row adj"><button data-adj="${i}" data-v="-10">−10</button><button data-adj="${i}" data-v="-1">−1</button><button data-adj="${i}" data-v="1">+1</button><button data-adj="${i}" data-v="10">+10</button></div>
+    </div>`).join('');
+  $('#hRound').textContent=S.roundNo; const mm=mult(); $('#hMult').textContent=mm===1?'Single points':mm===2?'DOUBLE points':mm===3?'TRIPLE points':`×${mm} points`;
+  $('#hTarget').textContent=S.target;
+  // strikes
+  [...$('#hStrikes').children].forEach((el,i)=>el.classList.toggle('on',i<r.strikes));
+  // status + phase buttons
+  const T=S.teams, oth=r.control==null?null:1-r.control;
+  let st='', btns='';
+  if(S.view==='title'){ st+=`<b>Title screen</b> is showing on TV. `; btns+=`<button class="primary" data-act="toBoard">▶ Start Round ${S.roundNo}</button>`; }
+  if(r.phase==='faceoff'){
+    st+=`<b>Face-off.</b> Read the question. Type each buzzer answer. When you know who won the face-off, give that family control.`;
+    btns+=`<button class="good" data-act="ctrl0">Give control → ${esc(T[0].name)}</button><button class="good" data-act="ctrl1">Give control → ${esc(T[1].name)}</button>`;
+  } else if(r.phase==='play'){
+    st+=`<b>${esc(T[r.control].name)}</b> is playing. Strikes: <b>${r.strikes}/3</b>. Correct answers add to the bank.`;
+    btns+=`<button data-act="ctrl${oth}">Switch control → ${esc(T[oth].name)}</button><button data-act="awardCtrl">Award bank to ${esc(T[r.control].name)} now</button>`;
+  } else if(r.phase==='steal'){
+    st+=`<b>STEAL!</b> ${esc(T[oth].name)} gets one answer. Type it — if it's on the board they steal <b>${r.bank}</b>. If not, press Strike and the bank goes to ${esc(T[r.control].name)}.`;
+    btns+=`<button class="good" data-act="awardOth">Steal succeeded → ${esc(T[oth].name)}</button><button class="danger" data-act="awardCtrl">Steal failed → ${esc(T[r.control].name)}</button>`;
+  } else if(r.phase==='over'){
+    st+=`Round over. <b>${esc(T[r.awardedTo].name)}</b> got <b>${r.awardAmt}</b> points.`;
+    if(S.winner!=null) st+=` <br>🏆 <b>${esc(T[S.winner].name)}</b> reached ${S.target} and WINS! Go to the Lightning Round tab when ready.`;
+    btns+=`<button data-act="revealRest">Reveal the rest</button><button class="primary" data-act="next">▶ Next Round (${S.roundNo+1})</button>`;
+    if(S.winner!=null) btns+=`<button class="good" data-act="toFM">⚡ Lightning Round</button>`;
+  }
+  btns+=`<button data-act="title">Show title screen</button>`;
+  $('#hStatus').innerHTML=st; $('#phaseBtns').innerHTML=btns;
+  // question/answers
+  $('#hQuestion').textContent=r.q.q;
+  $('#hAnswers').innerHTML=r.q.answers.map((a,i)=>`
+    <button class="arow ${r.revealed[i]?'rev':''}" data-rev="${i}">
+      <span class="n">${i+1}</span><span class="t">${esc(a.text)}${a.aliases.length?`<span class="al">also: ${esc(a.aliases.join(', '))}</span>`:''}</span><span class="p">${a.pts}</span>
+    </button>`).join('');
+  $('#hBank').textContent=r.bank+(mm>1?`  (×${mm})`:'');
+  $('#showQ').checked=S.showQ;
+  // FM
+  renderFMStatic();
+}
+
+/* --- Lightning Round (fast) --- */
+function fmStart(){
+  snap();
+  const P=pools().fm.slice(); const qs=[];
+  while(qs.length<5&&P.length){ qs.push(JSON.parse(JSON.stringify(P.splice(Math.floor(Math.random()*P.length),1)[0]))); }
+  const mk=()=>qs.map(()=>({text:'',pts:0,shownText:false,shownPts:false}));
+  S.fm={qs,p:[mk(),mk()],player:0,hideP1:true,timer:{dur:20,endsAt:null,remaining:20},team:S.winner!=null?S.winner:(S.teams[0].score>=S.teams[1].score?0:1)};
+  S.view='fm'; buildFMTable(); commit({k:'fmstart'});
+}
+function fmTotal(){ if(!S.fm) return 0; return S.fm.p.flat().reduce((s,x)=>s+(x.shownPts?(+x.pts||0):0),0); }
+function buildFMTable(){
+  const f=S.fm, tb=$('#fmTable');
+  [...$('#fmPlayerTabs').children].forEach(b=>b.classList.toggle('act',+b.dataset.p===(f?f.player:0)));
+  if(!f){ tb.innerHTML='<tr><td class="small">Press Start to deal 5 questions.</td></tr>'; return; }
+  const P=f.p[f.player];
+  tb.innerHTML=f.qs.map((q,i)=>`
+    <tr><td colspan="3" class="q">${i+1}. ${esc(q.q)}<span class="m">${q.answers.map(a=>`${esc(a.text)} ${a.pts}`).join(' · ')}</span></td></tr>
+    <tr>
+      <td style="width:100%"><input class="ans" data-i="${i}" value="${esc(P[i].text)}" placeholder="Player ${f.player+1}'s answer"><span class="m" id="fmm${i}"></span></td>
+      <td><input class="pts" type="number" data-i="${i}" value="${P[i].pts}"></td>
+      <td><button data-fmrev="${i}" class="${P[i].shownPts?'':'primary'}">${P[i].shownPts?'Shown':'Reveal'}</button></td>
+    </tr>`).join('');
+  f.qs.forEach((q,i)=>updMatchNote(i));
+  renderFMStatic();
+}
+function updMatchNote(i){
+  const f=S.fm, P=f.p[f.player], el=$('#fmm'+i); if(!el) return;
+  if(!P[i].text){ el.textContent=''; return; }
+  const m=matchAnswer(P[i].text,f.qs[i].answers);
+  el.textContent = m.idx>=0?`matches "${f.qs[i].answers[m.idx].text}"`:'no match (0 points)';
+}
+function renderFMStatic(){
+  const f=S&&S.fm;
+  $('#fmTargetLbl').textContent=S?S.fmTarget:200;
+  $('#fmFor').textContent=f?`Playing for ${S.teams[f.team].name}`:'';
+  $('#fmTotH').textContent=fmTotal();
+  $('#fmHideP1').checked=f?f.hideP1:true;
+  if(f && document.activeElement!==$('#fmTDur')) $('#fmTDur').value=f.timer.dur;
+  updTimerH();
+}
+function timerLeft(t){ return t.endsAt?Math.max(0,(t.endsAt-Date.now())/1000):t.remaining; }
+function updTimerH(){ const f=S&&S.fm; $('#fmTimerH').textContent=f?Math.ceil(timerLeft(f.timer)):'—'; }
+let timeupSent=false;
+setInterval(()=>{ if(IS_BOARD||!S||!S.fm) return; updTimerH(); const t=S.fm.timer; if(t.endsAt && timerLeft(t)<=0){ t.remaining=0; t.endsAt=null; commit({k:'timeup'}); } },200);
+function fmReveal(i){
+  const f=S.fm, x=f.p[f.player][i]; if(x.shownPts) return;
+  snap();
+  x.shownText=true; commit({k:'fmtext',p:f.player,i});
+  setTimeout(()=>{ x.shownPts=true; commit({k:'fmpts',p:f.player,i,pts:+x.pts||0, done: fmTotal()>=S.fmTarget}); buildFMTable(); },1100);
+}
+
+/* --- host wiring --- */
+function initHost(){
+  $('#host').classList.remove('hidden');
+  try{ SETTINGS=Object.assign(SETTINGS,JSON.parse(localStorage.getItem(CH+':settings')||'{}')); }catch(e){}
+  CUSTOM_TXT=localStorage.getItem(CH+':custom')||'';
+  $('#customQ').value=CUSTOM_TXT;
+  $('#sAutoStrike').checked=SETTINGS.autoStrike; $('#sHostSound').checked=SETTINGS.hostSound; $('#sSource').value=SETTINGS.source;
+  try{ S=JSON.parse(localStorage.getItem(CH+':state')||'null'); }catch(e){ S=null; }
+  if(!S) newGame('The Smiths','The Joneses',300,200,[1,1,2,3]);
+  $('#sT1').value=S.teams[0].name; $('#sT2').value=S.teams[1].name; $('#sTarget').value=S.target; $('#sFmTarget').value=S.fmTarget; $('#sMults').value=S.mults.join(',');
+  fillPick(); render(); buildFMTable();
+
+  onMsg(m=>{ if(m.type==='hello'){ setConn(true); push(); } });
+  $('#openBoardBtn').onclick=()=>{
+    const url=location.href.split('#')[0]+'#board';
+    boardWin=window.open(url,'survey-showdown-board');
+    setTimeout(()=>push(),800);
+  };
+  $('#undoBtn').onclick=()=>{ if(!HIST.length) return; S=JSON.parse(HIST.pop()); save(); render(); buildFMTable(); push(); };
+  $('#tabs').onclick=e=>{ const t=e.target.dataset.tab; if(!t) return;
+    [...$('#tabs').children].forEach(b=>b.classList.toggle('act',b.dataset.tab===t));
+    ['game','fm','setup','help'].forEach(x=>$('#tab-'+x).classList.toggle('hidden',x!==t)); };
+  $('#ansBtn').onclick=submitAnswer;
+  $('#ansInput').onkeydown=e=>{ if(e.key==='Enter') submitAnswer(); };
+  $('#strikeBtn').onclick=strike;
+  $('#hAnswers').onclick=e=>{ const b=e.target.closest('[data-rev]'); if(b) revealIdx(+b.dataset.rev); };
+  $('#hTeams').onclick=e=>{ const b=e.target.closest('[data-adj]'); if(!b) return; snap(); S.teams[+b.dataset.adj].score=Math.max(0,S.teams[+b.dataset.adj].score+ +b.dataset.v); commit(); };
+  $('#phaseBtns').onclick=e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const r=S.round;
+    switch(a.dataset.act){
+      case 'ctrl0': giveControl(0); break; case 'ctrl1': giveControl(1); break;
+      case 'awardCtrl': award(r.control); break; case 'awardOth': award(1-r.control,true); break;
+      case 'next': nextRound(); $('#feedback').textContent=''; break;
+      case 'revealRest': revealRest(); break;
+      case 'title': S.view='title'; commit(); break;
+      case 'toBoard': S.view='round'; commit({k:'newround'}); break;
+      case 'toFM': $('#tabs [data-tab=fm]').click(); break;
+    }};
+  $('#showQ').onchange=e=>{ S.showQ=e.target.checked; commit(); };
+  $('#swapQ').onclick=()=>{ if(S.round.revealed.some(Boolean)&&!confirm('Answers are already showing. Switch question anyway?')) return; swapQuestion(); };
+  $('#pickQ').onchange=e=>{ if(e.target.value){ swapQuestion(e.target.value); e.target.value=''; } };
+  // setup
+  $('#newGameBtn').onclick=()=>{ if(!confirm('Start a brand new game? Scores reset to 0.')) return; applySettings(); HIST=[];
+    newGame($('#sT1').value||'Family 1',$('#sT2').value||'Family 2',+$('#sTarget').value||300,+$('#sFmTarget').value||200,parseMults());
+    $('#tabs [data-tab=game]').click(); buildFMTable(); };
+  $('#saveNamesBtn').onclick=()=>{ applySettings(); snap(); S.teams[0].name=$('#sT1').value; S.teams[1].name=$('#sT2').value; S.target=+$('#sTarget').value||300; S.fmTarget=+$('#sFmTarget').value||200; S.mults=parseMults(); commit(); };
+  $('#saveCustom').onclick=()=>{ CUSTOM_TXT=$('#customQ').value; const n=parseSurveys(CUSTOM_TXT,'c').length; save(); fillPick(); $('#customMsg').textContent=`Saved ${n} question${n===1?'':'s'}.`; };
+  // FM
+  $('#fmStart').onclick=()=>{ if(S.fm&&!confirm('Deal new Lightning Round questions? Current answers are cleared.')) return; fmStart(); };
+  $('#fmPlayerTabs').onclick=e=>{ const p=e.target.dataset.p; if(p==null||!S.fm) return; snap(); S.fm.player=+p; S.fm.timer={dur:+p?25:20,endsAt:null,remaining:+p?25:20}; buildFMTable(); commit(); };
+  $('#fmTable').addEventListener('input',e=>{ const f=S.fm; if(!f) return; const i=+e.target.dataset.i; const P=f.p[f.player][i];
+    if(e.target.classList.contains('ans')){ P.text=e.target.value; const m=matchAnswer(P.text,f.qs[i].answers); P.pts=m.idx>=0?f.qs[i].answers[m.idx].pts:0;
+      const pe=document.querySelector(`#fmTable input.pts[data-i="${i}"]`); if(pe) pe.value=P.pts; updMatchNote(i); }
+    else { P.pts=+e.target.value||0; }
+    save(); });
+  $('#fmTable').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.classList.contains('ans')){ const n=document.querySelector(`#fmTable input.ans[data-i="${+e.target.dataset.i+1}"]`); if(n) n.focus(); } });
+  $('#fmTable').addEventListener('click',e=>{ const b=e.target.closest('[data-fmrev]'); if(b) fmReveal(+b.dataset.fmrev); });
+  $('#fmDup').onclick=()=>push({k:'dup'});
+  $('#fmRevealAll').onclick=()=>{ if(!S.fm) return; S.fm.qs.forEach((q,i)=>setTimeout(()=>fmReveal(i),i*2400)); };
+  $('#fmHideP1').onchange=e=>{ if(!S.fm) return; S.fm.hideP1=e.target.checked; commit(); };
+  $('#fmTStart').onclick=()=>{ const t=S.fm&&S.fm.timer; if(!t||t.endsAt) return; if(t.remaining<=0) t.remaining=t.dur; t.endsAt=Date.now()+t.remaining*1000; S.view='fm'; commit({k:'tstart'}); };
+  $('#fmTPause').onclick=()=>{ const t=S.fm&&S.fm.timer; if(!t||!t.endsAt) return; t.remaining=timerLeft(t); t.endsAt=null; commit(); };
+  $('#fmTReset').onclick=()=>{ const t=S.fm&&S.fm.timer; if(!t) return; t.endsAt=null; t.remaining=t.dur; commit(); };
+  $('#fmTDur').onchange=e=>{ const t=S.fm&&S.fm.timer; if(!t) return; t.dur=Math.max(5,+e.target.value||20); if(!t.endsAt) t.remaining=t.dur; commit(); };
+  $('#fmShowTV').onclick=()=>{ if(!S.fm) fmStart(); else { S.view='fm'; commit(); } };
+  $('#fmBackTV').onclick=()=>{ S.view='round'; commit(); };
+  window.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return; if(e.key==='x'||e.key==='X') strike(); });
+  document.body.addEventListener('click',()=>{ if(SETTINGS.hostSound) ac()&&AC.resume(); },{once:true});
+}
+function setConn(on){ const p=$('#connPill'); p.textContent=on?'Board: connected':'Board: not connected'; p.classList.toggle('on',on); }
+function parseMults(){ const a=$('#sMults').value.split(/[ ,]+/).map(Number).filter(n=>n>0); return a.length?a:[1,1,2,3]; }
+function applySettings(){ SETTINGS.autoStrike=$('#sAutoStrike').checked; SETTINGS.hostSound=$('#sHostSound').checked; SETTINGS.source=$('#sSource').value; save(); fillPick(); }
+function fillPick(){ const P=pools().main; $('#pickQ').innerHTML='<option value="">Pick a question…</option>'+P.map(q=>`<option value="${esc(q.id)}">${esc(q.q)}</option>`).join(''); }
+
+/* =====================================================================
+   BOARD
+   ===================================================================== */
+let B=null, BLAYOUT='', bannerTimer=null, lastTick=-1;
+function initBoard(){
+  document.title='Survey Showdown — Board';
+  $('#board').classList.remove('hidden');
+  $('#unlock').onclick=()=>{ ac()&&AC.resume(); $('#unlock').classList.add('hidden'); const d=document.documentElement; (d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d); };
+  $('#board').ondblclick=()=>{ const d=document.documentElement; if(!document.fullscreenElement) (d.requestFullscreen||d.webkitRequestFullscreen).call(d); else document.exitFullscreen(); };
+  onMsg(m=>{ if(m.type==='state'){ $('#bWait').classList.add('hidden'); const prev=B; B=m.state; renderBoard(prev); if(m.fx) playFx(m.fx); } });
+  try{ const s=JSON.parse(localStorage.getItem(CH+':state')||'null'); if(s){B=s; renderBoard(null);} }catch(e){}
+  const hello=()=>send({type:'hello',from:'board'}, window.opener);
+  hello(); setTimeout(hello,600); setTimeout(hello,2000);
+  window.addEventListener('resize',sizeConfetti); sizeConfetti();
+  setInterval(boardTimer,100);
+}
+const XSVG='<svg viewBox="0 0 100 100"><path d="M18 18 L82 82 M82 18 L18 82" stroke="#ff2a4d" stroke-width="16" stroke-linecap="round"/></svg>';
+function teamBox(i){ const t=B.teams[i]; const r=B.round; const c=r&&r.control===i&&r.phase!=='over'; return `<div class="bteam ${c?'ctrl':''}" id="bt${i}"><div class="tag">PLAYING</div><div class="nm">${esc(t.name)}</div><div class="sc">${t.score}</div></div>`; }
+function renderBoard(prev){
+  if(!B) return;
+  const v=$('#bView'); const r=B.round;
+  let key=B.view+'|'+(B.view==='round'?r.q.id+B.roundNo:'')+'|'+(B.view==='fm'&&B.fm?B.fm.qs.map(q=>q.id).join(','):'');
+  if(B.view==='title'){
+    v.innerHTML=`<div class="bsplash"><div class="btitle">Survey<br>Showdown</div>
+      <div class="vs">${teamBox(0)}<div class="vsx">VS</div>${teamBox(1)}</div>
+      <div class="bround">First family to ${B.target} wins</div></div>`;
+    BLAYOUT=key; return;
+  }
+  if(B.view==='fm' && B.fm){ renderLightning(prev,key); return; }
+  // ---- main round ----
+  const m=B.mults[Math.min(B.roundNo-1,B.mults.length-1)]||1;
+  if(key!==BLAYOUT){
+    const tiles=[]; for(let i=0;i<8;i++){ const a=r.q.answers[i];
+      tiles.push(`<div class="tile ${a?'':'empty'} ${a&&r.revealed[i]?'rev':''}" id="tl${i}"><div class="in">
+        <div class="f"><div class="num">${i+1}</div></div>
+        <div class="b"><div class="at">${a?esc(a.text):''}</div><div class="ap">${a?a.pts:''}</div></div></div></div>`); }
+    v.innerHTML=`<div class="bwrap">
+      <div class="bround">Round ${B.roundNo}<span class="mult" id="bMult"></span></div>
+      <div class="bq" id="bQ"></div>
+      <div class="bmain">${teamBox(0)}
+        <div class="bcenter"><div class="bank" id="bBank">0</div><div class="tiles">${tiles.join('')}</div><div class="bstrikes" id="bStr"></div></div>
+        ${teamBox(1)}</div></div>`;
+    BLAYOUT=key; prev=null;
+  }
+  $('#bMult').textContent=m===2?'· Double Points':m===3?'· Triple Points':m>3?`· ×${m} Points`:'';
+  $('#bQ').textContent=B.showQ?r.q.q:'';
+  $('#bBank').textContent=r.phase==='over'?r.awardAmt:r.bank;
+  [0,1].forEach(i=>{ const el=$('#bt'+i); const c=r.control===i&&r.phase!=='over'; el.classList.toggle('ctrl',c); el.querySelector('.sc').textContent=B.teams[i].score; el.querySelector('.nm').textContent=B.teams[i].name; });
+  r.q.answers.forEach((a,i)=>{ const el=$('#tl'+i); if(el) el.classList.toggle('rev',!!r.revealed[i]); });
+  $('#bStr').innerHTML=r.phase==='play'||r.phase==='steal'?Array.from({length:r.strikes},()=>'<span>✕</span>').join(''):'';
+}
+function renderLightning(prev,key){
+  const f=B.fm, v=$('#bView');
+  if(key!==BLAYOUT){
+    const col=(p)=>`<div class="lcol">${f.qs.map((q,i)=>`<div class="lrow" id="lr${p}_${i}"><div class="la"></div><div class="lp"></div></div>`).join('')}</div>`;
+    v.innerHTML=`<div class="bwrap"><div class="btitle" style="font-size:4vw">Lightning Round</div>
+      <div class="bround">${esc(B.teams[f.team].name)} · goal ${B.fmTarget}</div>
+      <div class="lgrid">${col(0)}${col(1)}</div>
+      <div class="lfoot"><div class="ltimer" id="lTimer"></div><div class="ltot">TOTAL<b id="lTot">0</b></div></div></div>`;
+    BLAYOUT=key;
+  }
+  const hide = f.hideP1 && f.player===1;
+  let tot=0;
+  [0,1].forEach(p=>f.p[p].forEach((x,i)=>{
+    const el=$(`#lr${p}_${i}`); if(!el) return;
+    const blank = p===0&&hide;
+    el.querySelector('.la').textContent = (!blank&&x.shownText)?x.text:'';
+    el.querySelector('.lp').textContent = (!blank&&x.shownPts)?(+x.pts||0):'';
+    if(x.shownPts) tot+=(+x.pts||0);
+  }));
+  $('#lTot').textContent=tot;
+  boardTimer();
+}
+function boardTimer(){
+  if(!B||B.view!=='fm'||!B.fm) return; const el=$('#lTimer'); if(!el) return;
+  const left=timerLeft(B.fm.timer); const s=Math.ceil(left);
+  el.textContent=s; el.classList.toggle('low',s<=5);
+  if(B.fm.timer.endsAt && s!==lastTick){ if(s<=5&&s>0) SFX.tick(); lastTick=s; }
+}
+function showBanner(html,ms=2600){ const b=$('#banner'); b.innerHTML=html; b.classList.add('show'); clearTimeout(bannerTimer); bannerTimer=setTimeout(()=>b.classList.remove('show'),ms); }
+function playFx(fx){
+  if(!fx) return;
+  if(!IS_BOARD){ // host only plays sounds
+    ({reveal:()=>!fx.silent&&SFX.ding(),strike:SFX.strike,award:()=>fx.win?SFX.win():SFX.award(),dup:SFX.dup,timeup:SFX.timeup,fmpts:()=>fx.pts>0?SFX.ding():SFX.zero()}[fx.k]||(()=>{}))(); return;
+  }
+  switch(fx.k){
+    case 'reveal': { const el=$('#tl'+fx.idx); if(el){ el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),900);} fx.silent?SFX.reveal():SFX.ding(); break; }
+    case 'strike': {
+      const o=$('#xover'); o.innerHTML=Array.from({length:fx.n},()=>`<div class="x">${XSVG}</div>`).join('');
+      o.classList.remove('show'); void o.offsetWidth; o.classList.add('show'); SFX.strike();
+      if(fx.steal){ setTimeout(()=>{ if(B.round.phase!=='steal') return; const t=B.teams[1-B.round.control]; SFX.steal(); showBanner(`Steal!<small>${esc(t.name)} — one answer</small>`,3500); },1500); }
+      break; }
+    case 'control': showBanner(`${esc(B.teams[fx.t].name)}<small>are playing!</small>`,2000); SFX.reveal(); break;
+    case 'award': {
+      SFX.award();
+      showBanner(`+${fx.amt}<small>${esc(B.teams[fx.t].name)}${fx.stolen?' steal it!':''}</small>`,3000);
+      if(fx.win) setTimeout(()=>{ SFX.win(); showWinner(B.teams[fx.t].name, B.teams[fx.t].score); },2600);
+      break; }
+    case 'newround': { const m=B.mults[Math.min(B.roundNo-1,B.mults.length-1)]||1; showBanner(`Round ${B.roundNo}${m>1?`<small>${m===2?'Double':m===3?'Triple':'×'+m} points!</small>`:''}`,2200); SFX.reveal(); break; }
+    case 'fmstart': showBanner('Lightning Round!',2200); SFX.steal(); break;
+    case 'fmtext': { const el=$(`#lr${fx.p}_${fx.i}`); if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } SFX.reveal(); break; }
+    case 'fmpts': { const el=$(`#lr${fx.p}_${fx.i}`); if(el){ el.classList.remove('ppop'); void el.offsetWidth; el.classList.add('ppop'); } fx.pts>0?SFX.ding():SFX.zero();
+      if(fx.done && !window._fmWon){ window._fmWon=true; setTimeout(()=>{ SFX.win(); showWinner(B.teams[B.fm.team].name,null,true); },900); } break; }
+    case 'dup': SFX.dup(); showBanner('Try again!<small>Already said</small>',1400); break;
+    case 'tstart': lastTick=-1; window._fmWon=false; break;
+    case 'timeup': SFX.timeup(); showBanner("Time's up!",1800); break;
+  }
+}
+function showWinner(name,score,fm){
+  const d=document.createElement('div'); d.className='winner'; d.id='winOv';
+  d.innerHTML=`<div class="w1">${fm?'They did it!':'And the winner is'}</div><div class="w2 btitle">${esc(name)}</div><div class="w3">${fm?`${B.fmTarget}+ points!`:`${score} points`}</div>`;
+  $('#board').appendChild(d); confetti(6000);
+  setTimeout(()=>d.remove(),9000);
+}
+/* confetti */
+let CF=[], cfEnd=0;
+function sizeConfetti(){ const c=$('#confetti'); c.width=innerWidth; c.height=innerHeight; }
+function confetti(ms){
+  const c=$('#confetti'), x=c.getContext('2d'); cfEnd=Date.now()+ms;
+  const cols=['#ffc83d','#ff5fa2','#2bd97c','#5fb6ff','#ffffff','#b28bff'];
+  for(let i=0;i<260;i++) CF.push({x:Math.random()*c.width,y:-Math.random()*c.height,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*7,c:cols[i%cols.length],a:Math.random()*6,va:(Math.random()-.5)*.3});
+  (function loop(){ x.clearRect(0,0,c.width,c.height);
+    CF.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.a+=p.va; if(p.y>c.height&&Date.now()<cfEnd){p.y=-10;p.x=Math.random()*c.width;}
+      x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); x.restore(); });
+    CF=CF.filter(p=>p.y<=c.height+20); if(CF.length) requestAnimationFrame(loop); else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+/* ===================================================================== */
+if(IS_BOARD) initBoard(); else initHost();
+window.addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
