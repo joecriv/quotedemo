@@ -29,8 +29,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 .logo{font-weight:900;font-size:22px;letter-spacing:1px;background:linear-gradient(90deg,var(--gold),#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
 .pill.on{color:#062414;background:var(--green);border-color:var(--green)}
-.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+#host *{min-width:0}
+.bigin input{width:100%}
+.team .adj{gap:4px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
 .card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -76,6 +79,23 @@ textarea{width:100%;min-height:200px;font-family:ui-monospace,Menlo,Consolas,mon
 .timer-h{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums}
 kbd{background:#0f0b2a;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
 
+/* guided step card */
+.stepcard{border:2px solid var(--gold);background:linear-gradient(180deg,#221a55,#17123a)}
+.track{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;font-weight:700}
+.track span{padding:4px 10px;border-radius:99px;background:#0f0b2a;color:#6c64a8;border:1px solid var(--line)}
+.track span.done{color:var(--muted)}
+.track span.now{background:var(--gold);color:#1b1030;border-color:var(--gold)}
+.track .rl{background:none;border:0;color:var(--text);padding:4px 6px 4px 0}
+.steph{font-size:24px;font-weight:900;line-height:1.2;margin-bottom:6px}
+.stepp{font-size:15px;color:#d6d1f5;line-height:1.45;margin-bottom:12px}
+.stepp b{color:var(--gold)}
+.stepbtns{display:flex;gap:8px;flex-wrap:wrap}
+.stepbtns button{padding:14px 18px;font-size:17px;flex:1 1 200px}
+details.manual{margin-top:14px;font-size:13px;color:var(--muted)}
+details.manual summary{cursor:pointer;padding:6px 0}
+details.manual .row button{font-size:13px;padding:8px 10px}
+.pulse{animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,42,77,.45)}}
 /* chooser + connect */
 #chooser{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
 #chooser .logo{font-size:34px}
@@ -94,7 +114,11 @@ kbd{background:#0f0b2a;border:1px solid var(--line);border-radius:5px;padding:1p
   #strikeBtn{flex:1;padding:16px;font-size:18px}
   .tabs button{padding:8px 10px;font-size:14px}
   .teams .sc{font-size:28px}
+  .team .adj button{padding:4px 6px}
+  .hbar.linked #hdrConnect{display:none}
 }
+#fmLive{font-size:44px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;margin:-4px 0 8px}
+#fmLive.low{color:var(--red)}
 /* ================= BOARD ================= */
 #board{position:fixed;inset:0;overflow:hidden;
   background:
@@ -216,40 +240,43 @@ kbd{background:#0f0b2a;border:1px solid var(--line);border-radius:5px;padding:1p
   <section id="tab-game">
     <div class="grid">
       <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card stepcard">
+          <div class="track" id="track"></div>
+          <div class="steph" id="stepHead"></div>
+          <div class="stepp" id="stepText"></div>
+          <div id="ansArea">
+            <div class="bigin">
+              <input id="ansInput" placeholder="Type the answer they said" autocomplete="off" enterkeyhint="go">
+              <button class="primary" id="ansBtn">Check</button>
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <div class="row" style="margin:4px 0 12px">
+              <button class="danger" id="strikeBtn">✕ Wrong answer</button>
+              <div class="strikes" id="hStrikes"><span>X</span><span>X</span><span>X</span></div>
+            </div>
+          </div>
+          <div class="stepbtns" id="stepBtns"></div>
+          <details class="manual"><summary>Fix-it buttons (only if something went wrong)</summary>
+            <div class="row" id="phaseBtns"></div>
+          </details>
+        </div>
         <div class="card">
           <h3>Scores</h3>
           <div class="teams" id="hTeams"></div>
           <div class="row" style="margin-top:10px">
-            <span class="small">Round <b id="hRound"></b> · <span id="hMult"></span> · First to <b id="hTarget"></b></span>
+            <span class="small">Round <b id="hRound"></b> · <span id="hMult"></span> · First to <b id="hTarget"></b> · Bank <b id="hBank" style="color:var(--gold)"></b></span>
           </div>
-        </div>
-        <div class="card">
-          <h3>Play</h3>
-          <div class="status" id="hStatus"></div>
-          <div class="bigin">
-            <input id="ansInput" placeholder="Type the answer they said, press Enter" autocomplete="off">
-            <button class="primary" id="ansBtn">Check</button>
-          </div>
-          <div class="feedback" id="feedback"></div>
-          <div class="row" style="margin-top:10px">
-            <button class="danger" id="strikeBtn">✕ Wrong (Strike)</button>
-            <div class="strikes" id="hStrikes"><span>X</span><span>X</span><span>X</span></div>
-          </div>
-          <div class="row" id="phaseBtns" style="margin-top:12px"></div>
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="card">
-          <h3>Survey (only you can see this) · click an answer to reveal it</h3>
+          <h3>Survey answers (only you see these) · tap one if the typing missed it</h3>
           <div class="qtext" id="hQuestion"></div>
           <div class="alist" id="hAnswers"></div>
           <div class="row" style="margin-top:12px">
             <label class="chk"><input type="checkbox" id="showQ" checked> Show question on TV</label>
             <button id="swapQ">🔀 Different question</button>
             <select id="pickQ" style="max-width:260px"><option value="">Pick a question…</option></select>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <span class="small">Bank: <b id="hBank" style="color:var(--gold);font-size:18px"></b></span>
           </div>
         </div>
       </div>
@@ -258,41 +285,43 @@ kbd{background:#0f0b2a;border:1px solid var(--line);border-radius:5px;padding:1p
 
   <!-- LIGHTNING ROUND -->
   <section id="tab-fm" class="hidden">
-    <div class="grid">
+    <div class="card stepcard">
+      <div class="track" id="fmTrack"></div>
+      <div class="steph" id="fmHead"></div>
+      <div id="fmLive" class="hidden"></div>
+      <div class="stepp" id="fmText"></div>
+      <div class="stepbtns" id="fmBtns"></div>
+    </div>
+    <div class="grid" style="margin-top:14px">
       <div class="card">
-        <h3>Lightning Round — 5 quick questions · two players · reach <span id="fmTargetLbl">200</span></h3>
-        <div class="row" style="margin-bottom:10px">
-          <button class="primary" id="fmStart">▶ Start Lightning Round (new questions)</button>
-          <span class="small" id="fmFor"></span>
-        </div>
-        <div class="tabs" id="fmPlayerTabs">
-          <button data-p="0" class="act">Player 1</button>
-          <button data-p="1">Player 2</button>
-        </div>
+        <h3 id="fmTableTitle">Answers</h3>
         <table class="fmtable" id="fmTable"></table>
-        <div class="row" style="margin-top:10px">
-          <button class="danger" id="fmDup">🔁 Duplicate! (buzz)</button>
-          <button id="fmRevealAll">Reveal all for this player</button>
-          <label class="chk"><input type="checkbox" id="fmHideP1" checked> Hide Player 1's answers on TV while Player 2 plays</label>
-        </div>
       </div>
       <div class="card">
         <h3>Timer & total</h3>
         <div class="row" style="align-items:flex-end;gap:20px">
           <div><div class="small">Time</div><div class="timer-h" id="fmTimerH">20</div></div>
-          <div><div class="small">Total on board</div><div class="fmtot" id="fmTotH">0</div></div>
+          <div><div class="small">Total on TV</div><div class="fmtot" id="fmTotH">0</div></div>
         </div>
-        <div class="row" style="margin-top:10px">
-          <button class="good" id="fmTStart">▶ Start timer</button>
-          <button id="fmTPause">⏸ Pause</button>
-          <button id="fmTReset">↺ Reset</button>
-          <input type="number" id="fmTDur" style="width:80px" min="5" max="120"> <span class="small">seconds</span>
-        </div>
-        <p class="small" style="margin-top:14px">Tip: Player 2 leaves the room (or covers their ears) while Player 1 answers. Type each answer — points fill in automatically from the survey, and you can change them. Click <b>Reveal</b> to show each answer then its points on TV. If Player 2 repeats an answer, hit <b>Duplicate</b> and they must give another.</p>
-        <div class="row" style="margin-top:10px">
-          <button id="fmShowTV">📺 Show Lightning board on TV</button>
-          <button id="fmBackTV">↩ Back to main board</button>
-        </div>
+        <details class="manual"><summary>Fix-it buttons (only if something went wrong)</summary>
+          <div class="row">
+            <button class="good" id="fmTStart">▶ Timer</button>
+            <button id="fmTPause">⏸ Pause</button>
+            <button id="fmTReset">↺ Reset timer</button>
+            <input type="number" id="fmTDur" style="width:70px" min="5" max="120"><span class="small">sec</span>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <span class="tabs" id="fmPlayerTabs" style="margin:0"><button data-p="0">Edit Player 1</button><button data-p="1">Edit Player 2</button></span>
+            <button id="fmRevealAll">Reveal this player's answers</button>
+            <label class="chk"><input type="checkbox" id="fmHideP1" checked> Hide Player 1 on TV</label>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="danger" id="fmDup">🔁 Duplicate buzz</button>
+            <button id="fmStart">Deal new questions</button>
+            <button id="fmShowTV">📺 Lightning board on TV</button>
+            <button id="fmBackTV">↩ Main board on TV</button>
+          </div>
+        </details>
       </div>
     </div>
   </section>
@@ -353,6 +382,8 @@ Wear a coat | jacket = 8"></textarea>
         <li>Click once on the board to turn on sound and go full screen.</li>
       </ol>
       <p class="small">Don't mirror your whole screen, or everyone will see the answers on your host screen.</p>
+      <h3>Just follow the yellow box</h3>
+      <p>The yellow box at the top of <b>Main Game</b> always tells you what's happening and what to tap next. The game moves from face-off → play → steal → points → next round → Lightning Round on its own. Use the fix-it buttons only if something goes wrong, and <b>↶ Undo</b> takes back the last step.</p>
       <h3>How a round works</h3>
       <ol>
         <li><b>Face-off:</b> one player from each family comes up. Read the question; whoever buzzes first answers. Type it. If it's on the board, it flips over. If the other player gives a higher answer, they win. Then press <b>Give control</b> for the family that wins the face-off (they choose to play or pass).</li>
@@ -979,7 +1010,8 @@ function pools(){
   const fm = SETTINGS.source==='mine'&&custom.length?custom : [...parseSurveys(BUILTIN_FM,'f'),...custom];
   return {main: main.length?main:parseSurveys(BUILTIN_MAIN,'m'), fm};
 }
-function blankRound(q){ return {q, revealed:q.answers.map(()=>false), strikes:0, bank:0, control:null, phase:'faceoff', awardedTo:null, awardAmt:0}; }
+const blankFo=()=>({turn:null,ans:[null,null],winner:null,retry:0});
+function blankRound(q){ return {q, revealed:q.answers.map(()=>false), strikes:0, bank:0, control:null, phase:'intro', fo:blankFo(), awardedTo:null, awardAmt:0}; }
 function newGame(t1,t2,target,fmTarget,mults){
   S={ teams:[{name:t1,score:0},{name:t2,score:0}], target, fmTarget, mults, roundNo:1, used:[], showQ:true,
       view:'title', round:null, winner:null, fm:null };
@@ -1001,76 +1033,169 @@ function commit(fx){ save(); render(); push(fx); }
 function bankRaw(){ const r=S.round; return r.q.answers.reduce((s,a,i)=>s+(r.revealed[i]&&r._counted&&r._counted[i]?a.pts:0),0); }
 
 /* --- core actions --- */
-function revealIdx(i, viaSteal){
-  const r=S.round; if(r.revealed[i]) return;
-  snap();
-  r.revealed[i]=true;
+function doReveal(i){
+  const r=S.round; r.revealed[i]=true;
   r._counted=r._counted||r.q.answers.map(()=>false);
   const scoring = r.phase==='faceoff'||r.phase==='play'||r.phase==='steal';
   if(scoring){ r._counted[i]=true; r.bank=bankRaw()*mult(); }
   S.view='round';
-  let fx={k:'reveal',idx:i,silent:!scoring};
+  return {k:'reveal',idx:i,silent:!scoring};
+}
+function fb(cls,txt){ const f=$('#feedback'); f.className='feedback '+cls; f.textContent=txt; }
+function revealIdx(i){
+  const r=S.round; if(r.revealed[i]) return;
+  if(r.phase==='intro'){ fb('warn','Tap "Show the question" first.'); return; }
+  if(r.phase==='faceoff'){ if(r.fo.winner!=null){ fb('warn','Face-off is decided — choose Play or Pass.'); return; } if(r.fo.turn==null){ fb('warn','First tap which family buzzed in.'); return; } faceoffAnswer(i); return; }
+  snap();
+  const fx=doReveal(i);
   if(r.phase==='steal'){ commit(fx); setTimeout(()=>award(1-r.control,true),1400); return; }
   if(r.phase==='play' && r.revealed.every(Boolean)){ commit(fx); setTimeout(()=>award(r.control),1400); return; }
   commit(fx);
 }
+function faceoffAnswer(idx){
+  const r=S.round, fo=r.fo, t=fo.turn, o=1-t;
+  snap();
+  const fx = idx>=0 ? doReveal(idx) : {k:'strike',n:1};
+  fo.ans[t]=idx;
+  if(idx===0) fo.winner=t;
+  else if(fo.ans[o]===null) fo.turn=o;
+  else {
+    const a=fo.ans[t], b=fo.ans[o];
+    if(a<0&&b<0){ r.fo=blankFo(); r.fo.retry=fo.retry+1; }
+    else fo.winner = a<0?o : b<0?t : (a<b?t:o);
+  }
+  if(r.fo.winner!=null) r.fo.turn=null;
+  commit(fx);
+  if(r.fo.winner!=null){ const w=r.fo.winner; setTimeout(()=>push({k:'fowin',t:w}),1300); }
+}
 function strike(){
   const r=S.round; if(!r) return;
+  if(r.phase==='faceoff'){ if(r.fo.turn!=null) faceoffAnswer(-1); else fb('warn','First tap which family buzzed in.'); return; }
+  if(r.phase!=='play'&&r.phase!=='steal') return;
   snap();
   S.view='round';
-  if(r.phase==='faceoff'){ commit({k:'strike',n:1}); return; }
   if(r.phase==='play'){
     r.strikes=Math.min(3,r.strikes+1);
     if(r.strikes>=3){ r.phase='steal'; commit({k:'strike',n:3,steal:true}); return; }
     commit({k:'strike',n:r.strikes}); return;
   }
-  if(r.phase==='steal'){ commit({k:'strike',n:1}); setTimeout(()=>award(r.control,false,true),1600); return; }
-  commit({k:'strike',n:1});
+  commit({k:'strike',n:1}); setTimeout(()=>award(r.control),1600);
 }
-function giveControl(t){ snap(); const r=S.round; r.control=t; r.phase='play'; r.strikes=0; S.view='round'; commit({k:'control',t}); }
-function award(t, stolen, keep){
+function giveControl(t){ snap(); const r=S.round; r.control=t; r.phase='play'; r.strikes=0; S.view='round'; fb('',''); commit({k:'control',t}); }
+function award(t, stolen){
   const r=S.round; if(r.phase==='over') return;
   snap();
   const amt=r.bank; S.teams[t].score+=amt; r.phase='over'; r.awardedTo=t; r.awardAmt=amt; r.bank=0;
   let fx={k:'award',t,amt,stolen:!!stolen};
-  if(S.teams[t].score>=S.target && S.winner==null){ S.winner=t; fx={k:'award',t,amt,stolen:!!stolen,win:true}; }
+  if(S.teams[t].score>=S.target && S.winner==null){ S.winner=t; fx.win=true; }
+  fb('','');
   commit(fx);
+  setTimeout(()=>{ if(S.round===r) revealRest(); },fx.win?9000:3200);
 }
 function nextRound(){
-  snap(); S.roundNo++; S.round=blankRound(pickQuestion()); S.view='round'; commit({k:'newround'});
+  snap(); S.roundNo++; S.round=blankRound(pickQuestion()); S.view='round'; fb('',''); commit({k:'newround'});
 }
 function revealRest(){
   const r=S.round; const hidden=r.revealed.map((v,i)=>v?-1:i).filter(i=>i>=0);
-  hidden.forEach((i,k)=>setTimeout(()=>{ r.revealed[i]=true; commit({k:'reveal',idx:i,silent:true}); },k*700));
+  hidden.forEach((i,k)=>setTimeout(()=>{ if(S.round!==r) return; r.revealed[i]=true; commit({k:'reveal',idx:i,silent:true}); },k*700));
+}
+function endNow(){
+  const [a,b]=S.teams.map(t=>t.score); if(a===b) return;
+  snap(); S.winner=a>b?0:1; commit({k:'gamewin',t:S.winner});
 }
 function swapQuestion(id){
   snap();
   const r=S.round; let q;
   if(id){ q=JSON.parse(JSON.stringify(pools().main.find(x=>x.id===id))); if(!S.used.includes(id)) S.used.push(id); }
   else q=pickQuestion(r.q.id);
-  const keepPhase = r.phase==='over'?'faceoff':'faceoff';
-  S.round=blankRound(q); S.round.phase=keepPhase; commit({k:'newround'});
+  S.round=blankRound(q); if(r.phase!=='intro'&&r.phase!=='over') S.round.phase='faceoff';
+  commit({k:'newround'});
 }
 function submitAnswer(){
   const inp=$('#ansInput'); const val=inp.value.trim(); if(!val) return;
-  const r=S.round; const fb=$('#feedback');
-  if(r.phase==='over'){ fb.className='feedback warn'; fb.textContent='Round is over — press Next Round.'; return; }
+  const r=S.round;
+  if(r.phase==='over'||r.phase==='intro'||(r.phase==='faceoff'&&(r.fo.turn==null))){ fb('warn','Follow the yellow box — no answer is needed right now.'); return; }
   const m=matchAnswer(val,r.q.answers);
   if(m.idx>=0 && !r.revealed[m.idx]){
-    fb.className='feedback ok'; fb.textContent=`✔ "${val}" → #${m.idx+1} ${r.q.answers[m.idx].text} (${r.q.answers[m.idx].pts})`;
+    fb('ok',`✔ "${val}" → #${m.idx+1} ${r.q.answers[m.idx].text} (${r.q.answers[m.idx].pts})`);
     inp.value=''; revealIdx(m.idx);
   } else if(m.idx>=0){
-    fb.className='feedback warn'; fb.textContent=`"${val}" matches #${m.idx+1} ${r.q.answers[m.idx].text}, which is already up. Ask again or strike.`;
+    fb('warn',`"${val}" is #${m.idx+1} ${r.q.answers[m.idx].text} — already on the board. Ask for a different answer.`);
   } else {
-    fb.className='feedback bad'; fb.textContent=`✕ "${val}" isn't on the board.` + (SETTINGS.autoStrike?' Strike!':' Press Strike, or click the right answer if I missed it.');
     inp.value='';
-    if(SETTINGS.autoStrike) strike();
+    if(SETTINGS.autoStrike){ fb('bad',`✕ "${val}" isn't on the board.`); strike(); }
+    else { fb('bad',`✕ "${val}" isn't on the board. Tap the red ✕ button to confirm — or tap the right answer in the survey list if I missed it.`);
+      const sb=$('#strikeBtn'); sb.classList.remove('pulse'); void sb.offsetWidth; sb.classList.add('pulse'); }
   }
   inp.focus();
 }
 
 /* --- host render --- */
 const $=s=>document.querySelector(s);
+const BT=(act,label,cls='')=>`<button class="${cls}" data-act="${act}">${label}</button>`;
+const multName=m=>m===2?'double points':m===3?'triple points':m>3?`×${m} points`:'';
+function hostStep(){
+  const r=S.round, T=S.teams, n=i=>`<b>${esc(T[i].name)}</b>`, fo=r.fo, mm=mult();
+  const o={track:-1,head:'',text:'',btns:'',ans:false};
+  if(S.view==='title' && r.phase==='intro' && !r.revealed.some(Boolean)){
+    o.head='Ready to play?';
+    o.text=`The TV shows ${n(0)} vs ${n(1)}. First family to <b>${S.target}</b> points wins. (Change family names in <b>Setup</b>.)`;
+    o.btns=BT('startRound',`▶ Start Round ${S.roundNo}`,'primary'); return o;
+  }
+  if(r.phase==='intro'){
+    o.track=0; o.head=`Round ${S.roundNo}${mm>1?` — ${multName(mm)}!`:''}`;
+    o.text=`Call <b>one player from each family</b> up front for the face-off. When they're ready, tap below — the question pops up on TV. Read it out loud.`;
+    o.btns=BT('showQ','▶ Show the question','primary'); return o;
+  }
+  if(r.phase==='faceoff'){
+    o.track=0;
+    if(fo.winner!=null){
+      const w=fo.winner;
+      o.head=`${esc(T[w].name)} win the face-off!`;
+      o.text=`Ask ${n(w)}: do you want to <b>PLAY</b> this question or <b>PASS</b> it to ${n(1-w)}?`;
+      o.btns=BT('play',`▶ PLAY — ${esc(T[w].name)} answer`,'good')+BT('pass',`PASS — ${esc(T[1-w].name)} answer`);
+      return o;
+    }
+    if(fo.turn==null){
+      o.head=fo.retry?'Nobody found it — next two players!':'Who buzzed in first?';
+      o.text=(fo.retry?'Neither answer was on the board. Call up the next player from each family and read the question again. ':'Read the question. ')+'The first player to slap the table / shout gets to answer first. Tap their family:';
+      o.btns=BT('buzz0',esc(T[0].name),'primary')+BT('buzz1',esc(T[1].name),'primary'); return o;
+    }
+    const t=fo.turn, other=fo.ans[1-t];
+    o.ans=true; o.strike='✕ Not on the board'; o.ph=`${T[t].name}'s answer`;
+    o.head=`${esc(T[t].name)} answer`;
+    if(other===null) o.text=`Type what they said. If it's the <b>#1 answer</b> they win the face-off right away. Otherwise the other player gets a chance to beat it.`;
+    else if(other<0) o.text=`${n(1-t)} missed. Any answer on the board wins the face-off for ${n(t)}.`;
+    else o.text=`${n(1-t)} got answer <b>#${other+1}</b>. ${n(t)} need a <b>higher</b> answer (#1${other>1?`–#${other}`:''}) to win the face-off.`;
+    return o;
+  }
+  if(r.phase==='play'){
+    const t=r.control;
+    o.track=1; o.ans=true; o.strike='✕ Wrong — strike'; o.ph=`${T[t].name}'s answer`;
+    o.head=`${esc(T[t].name)} are playing`;
+    o.text=`Go down the line — each player gives one answer. Type it. Strikes: <b>${r.strikes} of 3</b>. Clear the whole board to win <b>${r.bank}+</b> points. 3 strikes and ${n(1-t)} can steal.`;
+    return o;
+  }
+  if(r.phase==='steal'){
+    const t=1-r.control;
+    o.track=2; o.ans=true; o.strike=`✕ Wrong — steal fails`; o.ph=`${T[t].name}'s steal answer`;
+    o.head=`STEAL! ${esc(T[t].name)} get one answer`;
+    o.text=`Let ${n(t)} huddle, then their captain gives <b>ONE</b> answer. Type it. On the board → they steal all <b>${r.bank}</b> points. Not on the board → ${n(r.control)} keep them.`;
+    return o;
+  }
+  // over
+  o.track=3;
+  o.head=`${esc(T[r.awardedTo].name)} get ${r.awardAmt} points!`;
+  if(S.winner!=null){
+    o.text=`🏆 ${n(S.winner)} reached ${S.target} and <b>WIN THE GAME</b>! Now pick two of their players for the <b>Lightning Round</b> to try for the big prize.`;
+    o.btns=BT('toFM','⚡ Start the Lightning Round','primary')+BT('newgame','Start a new game');
+  } else {
+    const nm=S.mults[Math.min(S.roundNo,S.mults.length-1)]||1;
+    o.text=`Score: ${n(0)} ${T[0].score} – ${n(1)} ${T[1].score}. The rest of the answers flip over on their own. First to <b>${S.target}</b> wins.`;
+    o.btns=BT('next',`▶ Next: Round ${S.roundNo+1}${nm>1?` (${multName(nm)})`:''}`,'primary');
+  }
+  return o;
+}
 function render(){
   if(!S) return;
   const r=S.round;
@@ -1085,34 +1210,28 @@ function render(){
   $('#hTarget').textContent=S.target;
   // strikes
   [...$('#hStrikes').children].forEach((el,i)=>el.classList.toggle('on',i<r.strikes));
-  // status + phase buttons
-  const T=S.teams, oth=r.control==null?null:1-r.control;
-  let st='', btns='';
-  if(S.view==='title'){ st+=`<b>Title screen</b> is showing on TV. `; btns+=`<button class="primary" data-act="toBoard">▶ Start Round ${S.roundNo}</button>`; }
-  if(r.phase==='faceoff'){
-    st+=`<b>Face-off.</b> Read the question. Type each buzzer answer. When you know who won the face-off, give that family control.`;
-    btns+=`<button class="good" data-act="ctrl0">Give control → ${esc(T[0].name)}</button><button class="good" data-act="ctrl1">Give control → ${esc(T[1].name)}</button>`;
-  } else if(r.phase==='play'){
-    st+=`<b>${esc(T[r.control].name)}</b> is playing. Strikes: <b>${r.strikes}/3</b>. Correct answers add to the bank.`;
-    btns+=`<button data-act="ctrl${oth}">Switch control → ${esc(T[oth].name)}</button><button data-act="awardCtrl">Award bank to ${esc(T[r.control].name)} now</button>`;
-  } else if(r.phase==='steal'){
-    st+=`<b>STEAL!</b> ${esc(T[oth].name)} gets one answer. Type it — if it's on the board they steal <b>${r.bank}</b>. If not, press Strike and the bank goes to ${esc(T[r.control].name)}.`;
-    btns+=`<button class="good" data-act="awardOth">Steal succeeded → ${esc(T[oth].name)}</button><button class="danger" data-act="awardCtrl">Steal failed → ${esc(T[r.control].name)}</button>`;
-  } else if(r.phase==='over'){
-    st+=`Round over. <b>${esc(T[r.awardedTo].name)}</b> got <b>${r.awardAmt}</b> points.`;
-    if(S.winner!=null) st+=` <br>🏆 <b>${esc(T[S.winner].name)}</b> reached ${S.target} and WINS! Go to the Lightning Round tab when ready.`;
-    btns+=`<button data-act="revealRest">Reveal the rest</button><button class="primary" data-act="next">▶ Next Round (${S.roundNo+1})</button>`;
-    if(S.winner!=null) btns+=`<button class="good" data-act="toFM">⚡ Lightning Round</button>`;
-  }
-  btns+=`<button data-act="title">Show title screen</button>`;
-  $('#hStatus').innerHTML=st; $('#phaseBtns').innerHTML=btns;
+  // guided step
+  if(!r.fo) r.fo=blankFo();
+  const st=hostStep();
+  const steps=['Face-off','Play','Steal','Points'];
+  $('#track').innerHTML=`<span class="rl">Round ${S.roundNo}${mm>1?` · ×${mm}`:''}</span>`+steps.map((x,i)=>`<span class="${i===st.track?'now':i<st.track?'done':''}">${x}</span>`).join('');
+  $('#stepHead').innerHTML=st.head; $('#stepText').innerHTML=st.text; $('#stepBtns').innerHTML=st.btns;
+  $('#ansArea').classList.toggle('hidden',!st.ans);
+  $('#strikeBtn').textContent=st.strike||'✕ Wrong answer';
+  $('#ansInput').placeholder=st.ph||'Type the answer they said';
+  $('#hStrikes').classList.toggle('hidden',!(r.phase==='play'||r.phase==='steal'));
+  const T=S.teams, n=i=>esc(T[i].name);
+  $('#phaseBtns').innerHTML=[0,1].map(i=>`<button data-act="ctrl${i}">${n(i)} plays</button>`).join('')+
+    (r.bank?[0,1].map(i=>`<button data-act="award${i}">Give bank (${r.bank}) to ${n(i)}</button>`).join(''):'')+
+    `<button data-act="revealRest">Reveal remaining answers</button><button data-act="next">Skip to next round</button><button data-act="title">Show welcome screen</button>`+
+    (T[0].score!==T[1].score?`<button data-act="endNow">End game now (leader wins)</button>`:'');
   // question/answers
   $('#hQuestion').textContent=r.q.q;
   $('#hAnswers').innerHTML=r.q.answers.map((a,i)=>`
     <button class="arow ${r.revealed[i]?'rev':''}" data-rev="${i}">
       <span class="n">${i+1}</span><span class="t">${esc(a.text)}${a.aliases.length?`<span class="al">also: ${esc(a.aliases.join(', '))}</span>`:''}</span><span class="p">${a.pts}</span>
     </button>`).join('');
-  $('#hBank').textContent=r.bank+(mm>1?`  (×${mm})`:'');
+  $('#hBank').textContent=r.bank;
   $('#showQ').checked=S.showQ;
   // FM
   renderFMStatic();
@@ -1124,8 +1243,8 @@ function fmStart(){
   const P=pools().fm.slice(); const qs=[];
   while(qs.length<5&&P.length){ qs.push(JSON.parse(JSON.stringify(P.splice(Math.floor(Math.random()*P.length),1)[0]))); }
   const mk=()=>qs.map(()=>({text:'',pts:0,shownText:false,shownPts:false}));
-  S.fm={qs,p:[mk(),mk()],player:0,hideP1:true,timer:{dur:20,endsAt:null,remaining:20},team:S.winner!=null?S.winner:(S.teams[0].score>=S.teams[1].score?0:1)};
-  S.view='fm'; buildFMTable(); commit({k:'fmstart'});
+  S.fm={qs,p:[mk(),mk()],player:0,hideP1:true,stage:'p1',timer:{dur:20,endsAt:null,remaining:20},team:S.winner!=null?S.winner:(S.teams[0].score>=S.teams[1].score?0:1)};
+  S.view='fm'; buildFMTable(); commit({k:'fmstart'}); $('#tabs [data-tab=fm]').click();
 }
 function fmTotal(){ if(!S.fm) return 0; return S.fm.p.flat().reduce((s,x)=>s+(x.shownPts?(+x.pts||0):0),0); }
 function buildFMTable(){
@@ -1133,12 +1252,13 @@ function buildFMTable(){
   [...$('#fmPlayerTabs').children].forEach(b=>b.classList.toggle('act',+b.dataset.p===(f?f.player:0)));
   if(!f){ tb.innerHTML='<tr><td class="small">Press Start to deal 5 questions.</td></tr>'; return; }
   const P=f.p[f.player];
+  $('#fmTableTitle').textContent=`Player ${f.player+1}'s answers — type as they talk (Enter = next)`;
   tb.innerHTML=f.qs.map((q,i)=>`
     <tr><td colspan="3" class="q">${i+1}. ${esc(q.q)}<span class="m">${q.answers.map(a=>`${esc(a.text)} ${a.pts}`).join(' · ')}</span></td></tr>
     <tr>
       <td style="width:100%"><input class="ans" data-i="${i}" value="${esc(P[i].text)}" placeholder="Player ${f.player+1}'s answer"><span class="m" id="fmm${i}"></span></td>
       <td><input class="pts" type="number" data-i="${i}" value="${P[i].pts}"></td>
-      <td><button data-fmrev="${i}" class="${P[i].shownPts?'':'primary'}">${P[i].shownPts?'Shown':'Reveal'}</button></td>
+      <td><button data-fmrev="${i}">${P[i].shownPts?'Shown':'Reveal'}</button></td>
     </tr>`).join('');
   f.qs.forEach((q,i)=>updMatchNote(i));
   renderFMStatic();
@@ -1151,17 +1271,62 @@ function updMatchNote(i){
 }
 function renderFMStatic(){
   const f=S&&S.fm;
-  $('#fmTargetLbl').textContent=S?S.fmTarget:200;
-  $('#fmFor').textContent=f?`Playing for ${S.teams[f.team].name}`:'';
+  fmStepRender();
   $('#fmTotH').textContent=fmTotal();
   $('#fmHideP1').checked=f?f.hideP1:true;
   if(f && document.activeElement!==$('#fmTDur')) $('#fmTDur').value=f.timer.dur;
   updTimerH();
 }
 function timerLeft(t,off=0){ return t.endsAt?Math.max(0,(t.endsAt+off-Date.now())/1000):t.remaining; }
-function updTimerH(){ const f=S&&S.fm; $('#fmTimerH').textContent=f?Math.ceil(timerLeft(f.timer)):'—'; }
+function updTimerH(){ const f=S&&S.fm; const v=f?Math.ceil(timerLeft(f.timer)):'—'; $('#fmTimerH').textContent=v; const L=$('#fmLive'); L.textContent='⏱ '+v; L.classList.toggle('hidden',!(f&&(f.stage==='p1'||f.stage==='p2'))); L.classList.toggle('low',f&&v<=5); }
 let timeupSent=false;
-setInterval(()=>{ if(IS_BOARD||!S||!S.fm) return; updTimerH(); const t=S.fm.timer; if(t.endsAt && timerLeft(t)<=0){ t.remaining=0; t.endsAt=null; commit({k:'timeup'}); } },200);
+setInterval(()=>{ if(IS_BOARD||!S||!S.fm) return; updTimerH(); const f=S.fm, t=f.timer; if(t.endsAt && timerLeft(t)<=0){ t.remaining=0; t.endsAt=null; if(f.stage==='p1') f.stage='p1rev'; else if(f.stage==='p2') f.stage='p2rev'; commit({k:'timeup'}); } },200);
+function goFM(){ $('#tabs [data-tab=fm]').click(); if(!S.fm || S.fm.stage==='done') fmStart(); else { S.view='fm'; commit(); } }
+function timerStart(){ const t=S.fm&&S.fm.timer; if(!t||t.endsAt) return; if(t.remaining<=0) t.remaining=t.dur; t.endsAt=Date.now()+t.remaining*1000; S.view='fm'; commit({k:'tstart'}); setTimeout(()=>{ const i=document.querySelector('#fmTable input.ans'); i&&i.focus(); },50); }
+function timerPause(){ const t=S.fm&&S.fm.timer; if(!t||!t.endsAt) return; t.remaining=timerLeft(t); t.endsAt=null; commit(); }
+function fmSeq(done){
+  const f=S.fm; if(f.revealing) return; const p=f.player;
+  const idx=f.p[p].map((x,i)=>x.shownPts?-1:i).filter(i=>i>=0);
+  f.revealing=true; S.view='fm'; fmStepRender();
+  idx.forEach((i,k)=>setTimeout(()=>fmReveal(i),k*2400));
+  setTimeout(()=>{ f.revealing=false; done(); },idx.length*2400+600);
+}
+function fmStepRender(){
+  const f=S&&S.fm; if(!f && !$('#fmHead')) return;
+  const T=S.teams, tgt=S.fmTarget;
+  const steps=['Player 1','Reveal','Player 2','Reveal','Result'];
+  const si={p1:0,p1rev:1,p2ready:2,p2:2,p2rev:3,done:4}[f?f.stage:'']??-1;
+  $('#fmTrack').innerHTML=`<span class="rl">Lightning Round</span>`+steps.map((x,i)=>`<span class="${i===si?'now':i<si?'done':''}">${x}</span>`).join('');
+  let h='',t='',b='';
+  const FB=(a,l,c='')=>`<button class="${c}" data-fm="${a}">${l}</button>`;
+  const running=f&&f.timer.endsAt;
+  if(!f){ h='Lightning Round'; t=`Played after a family wins the main game. Two players from that family answer the same 5 quick questions. Together they need <b>${tgt}</b> points to win the big prize.`; b=FB('begin','⚡ Start the Lightning Round','primary'); }
+  else if(f.revealing){ h='Revealing on TV…'; t='Answers and points are flipping over on the TV one at a time.'; }
+  else if(f.stage==='p1'){ h=`Player 1 — ${f.timer.dur} seconds`;
+    t=`Send <b>Player 2 out of the room</b>. Tap Start, then read the 5 questions below fast and type each answer as they say it (Enter jumps to the next). Points fill in by themselves. If they say "pass", skip it and come back if there's time.`;
+    b=(running?FB('pause','⏸ Pause timer'):FB('tstart',`▶ Start ${Math.ceil(timerLeft(f.timer))}-second timer`,'good'))+FB('p1done','Done → show answers ▶','primary'); }
+  else if(f.stage==='p1rev'){ h="Show Player 1's answers on TV"; t='Tap below and each answer flips over on the TV, then its points.'; b=FB('rev','▶ Reveal Player 1\'s answers','primary'); }
+  else if(f.stage==='p2ready'){ h=`Player 1 scored ${fmTotal()}! Bring in Player 2`; t=`Player 1's answers get hidden on the TV. Player 2 needs <b>${Math.max(0,tgt-fmTotal())}</b> more points and gets 25 seconds. If they repeat one of Player 1's answers, tap <b>Duplicate</b> — they must give another.`; b=FB('p2go','▶ Player 2\'s turn','primary'); }
+  else if(f.stage==='p2'){ h=`Player 2 — ${f.timer.dur} seconds`; t=`Tap Start, read the same 5 questions, type each answer. Needs <b>${Math.max(0,tgt-fmTotal())}</b> more points.`;
+    b=(running?FB('pause','⏸ Pause timer'):FB('tstart',`▶ Start ${Math.ceil(timerLeft(f.timer))}-second timer`,'good'))+FB('dup','🔁 Duplicate!','danger')+FB('p2done','Done → show answers ▶','primary'); }
+  else if(f.stage==='p2rev'){ h="Show Player 2's answers on TV"; t=`They have ${fmTotal()} so far and need ${tgt}. Moment of truth…`; b=FB('rev','▶ Reveal Player 2\'s answers','primary'); }
+  else if(f.stage==='done'){ const tot=fmTotal(); h=tot>=tgt?`🎉 ${esc(T[f.team].name)} WIN with ${tot} points!`:`So close — ${tot} points`; t=tot>=tgt?'They beat the goal and win the big prize. Great game!':`They needed ${tgt}. Great game anyway!`; b=FB('newgame','Start a new game','primary')+FB('again','Play another Lightning Round'); }
+  $('#fmHead').innerHTML=h; $('#fmText').innerHTML=t; $('#fmBtns').innerHTML=b;
+}
+function fmAct(a){
+  const f=S.fm;
+  switch(a){
+    case 'begin': case 'again': fmStart(); break;
+    case 'tstart': timerStart(); break;
+    case 'pause': timerPause(); break;
+    case 'p1done': snap(); f.timer.endsAt=null; f.stage='p1rev'; commit(); break;
+    case 'p2done': snap(); f.timer.endsAt=null; f.stage='p2rev'; commit(); break;
+    case 'rev': fmSeq(()=>{ if(f.player===0){ f.stage='p2ready'; commit(); } else { f.hideP1=false; f.stage='done'; const tot=fmTotal(); commit({k:'fmfinal',total:tot,win:tot>=S.fmTarget}); } }); break;
+    case 'p2go': snap(); f.player=1; f.hideP1=true; f.stage='p2'; f.timer={dur:25,endsAt:null,remaining:25}; buildFMTable(); commit(); break;
+    case 'dup': push({k:'dup'}); break;
+    case 'newgame': $('#tabs [data-tab=setup]').click(); break;
+  }
+}
 function fmReveal(i){
   const f=S.fm, x=f.p[f.player][i]; if(x.shownPts) return;
   snap();
@@ -1201,16 +1366,23 @@ function initHost(){
   $('#strikeBtn').onclick=strike;
   $('#hAnswers').onclick=e=>{ const b=e.target.closest('[data-rev]'); if(b) revealIdx(+b.dataset.rev); };
   $('#hTeams').onclick=e=>{ const b=e.target.closest('[data-adj]'); if(!b) return; snap(); S.teams[+b.dataset.adj].score=Math.max(0,S.teams[+b.dataset.adj].score+ +b.dataset.v); commit(); };
-  $('#phaseBtns').onclick=e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const r=S.round;
+  const onAct=e=>{ const a=e.target.closest('[data-act]'); if(!a) return; const r=S.round;
     switch(a.dataset.act){
+      case 'startRound': snap(); S.view='round'; commit({k:'newround'}); break;
+      case 'showQ': snap(); r.phase='faceoff'; S.view='round'; commit({k:'faceoff'}); break;
+      case 'buzz0': case 'buzz1': { snap(); const t=+a.dataset.act.slice(-1); r.fo.turn=t; commit({k:'buzz',t}); setTimeout(()=>$('#ansInput').focus(),50); break; }
+      case 'play': giveControl(r.fo.winner); break;
+      case 'pass': giveControl(1-r.fo.winner); break;
       case 'ctrl0': giveControl(0); break; case 'ctrl1': giveControl(1); break;
-      case 'awardCtrl': award(r.control); break; case 'awardOth': award(1-r.control,true); break;
-      case 'next': nextRound(); $('#feedback').textContent=''; break;
+      case 'award0': award(0); break; case 'award1': award(1); break;
+      case 'next': nextRound(); break;
       case 'revealRest': revealRest(); break;
+      case 'endNow': endNow(); break;
       case 'title': S.view='title'; commit(); break;
-      case 'toBoard': S.view='round'; commit({k:'newround'}); break;
-      case 'toFM': $('#tabs [data-tab=fm]').click(); break;
+      case 'toFM': goFM(); break;
+      case 'newgame': $('#tabs [data-tab=setup]').click(); break;
     }};
+  $('#stepBtns').onclick=onAct; $('#phaseBtns').onclick=onAct;
   $('#showQ').onchange=e=>{ S.showQ=e.target.checked; commit(); };
   $('#swapQ').onclick=()=>{ if(S.round.revealed.some(Boolean)&&!confirm('Answers are already showing. Switch question anyway?')) return; swapQuestion(); };
   $('#pickQ').onchange=e=>{ if(e.target.value){ swapQuestion(e.target.value); e.target.value=''; } };
@@ -1233,8 +1405,8 @@ function initHost(){
   $('#fmDup').onclick=()=>push({k:'dup'});
   $('#fmRevealAll').onclick=()=>{ if(!S.fm) return; S.fm.qs.forEach((q,i)=>setTimeout(()=>fmReveal(i),i*2400)); };
   $('#fmHideP1').onchange=e=>{ if(!S.fm) return; S.fm.hideP1=e.target.checked; commit(); };
-  $('#fmTStart').onclick=()=>{ const t=S.fm&&S.fm.timer; if(!t||t.endsAt) return; if(t.remaining<=0) t.remaining=t.dur; t.endsAt=Date.now()+t.remaining*1000; S.view='fm'; commit({k:'tstart'}); };
-  $('#fmTPause').onclick=()=>{ const t=S.fm&&S.fm.timer; if(!t||!t.endsAt) return; t.remaining=timerLeft(t); t.endsAt=null; commit(); };
+  $('#fmTStart').onclick=timerStart; $('#fmTPause').onclick=timerPause;
+  $('#fmBtns').onclick=e=>{ const b=e.target.closest('[data-fm]'); if(b) fmAct(b.dataset.fm); };
   $('#fmTReset').onclick=()=>{ const t=S.fm&&S.fm.timer; if(!t) return; t.endsAt=null; t.remaining=t.dur; commit(); };
   $('#fmTDur').onchange=e=>{ const t=S.fm&&S.fm.timer; if(!t) return; t.dur=Math.max(5,+e.target.value||20); if(!t.endsAt) t.remaining=t.dur; commit(); };
   $('#fmShowTV').onclick=()=>{ if(!S.fm) fmStart(); else { S.view='fm'; commit(); } };
@@ -1250,7 +1422,7 @@ function updPill(){
   let t='TV: not linked';
   if(LINKED) t=room?`TV linked · ${room}`:'TV linked';
   else if(room) t= relayState==='nolib'?'Can\'t reach internet relay':`Looking for TV ${room}…`;
-  p.textContent=t; p.classList.toggle('on',LINKED);
+  p.textContent=t; p.classList.toggle('on',LINKED); $('.hbar').classList.toggle('linked',LINKED);
   $('#linkCard').classList.toggle('hidden',LINKED);
   $('#linkMsg').textContent = room&&!LINKED ? (relayState==='online'?`Waiting for the TV showing ${room}… (make sure the TV page is open)`:'Connecting…') : '';
 }
@@ -1319,7 +1491,7 @@ function renderBoard(prev){
     BLAYOUT=key; prev=null;
   }
   $('#bMult').textContent=m===2?'· Double Points':m===3?'· Triple Points':m>3?`· ×${m} Points`:'';
-  $('#bQ').textContent=B.showQ?r.q.q:'';
+  $('#bQ').textContent=r.phase==='intro'?'Face-off coming up — get ready!':(B.showQ?r.q.q:'');
   $('#bBank').textContent=r.phase==='over'?r.awardAmt:r.bank;
   [0,1].forEach(i=>{ const el=$('#bt'+i); const c=r.control===i&&r.phase!=='over'; el.classList.toggle('ctrl',c); el.querySelector('.sc').textContent=B.teams[i].score; el.querySelector('.nm').textContent=B.teams[i].name; });
   r.q.answers.forEach((a,i)=>{ const el=$('#tl'+i); if(el) el.classList.toggle('rev',!!r.revealed[i]); });
@@ -1373,10 +1545,15 @@ function playFx(fx){
       if(fx.win) setTimeout(()=>{ SFX.win(); showWinner(B.teams[fx.t].name, B.teams[fx.t].score); },2600);
       break; }
     case 'newround': { const m=B.mults[Math.min(B.roundNo-1,B.mults.length-1)]||1; showBanner(`Round ${B.roundNo}${m>1?`<small>${m===2?'Double':m===3?'Triple':'×'+m} points!</small>`:''}`,2200); SFX.reveal(); break; }
-    case 'fmstart': showBanner('Lightning Round!',2200); SFX.steal(); break;
+    case 'fmstart': window._fmWon=false; showBanner('Lightning Round!',2200); SFX.steal(); break;
     case 'fmtext': { const el=$(`#lr${fx.p}_${fx.i}`); if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } SFX.reveal(); break; }
     case 'fmpts': { const el=$(`#lr${fx.p}_${fx.i}`); if(el){ el.classList.remove('ppop'); void el.offsetWidth; el.classList.add('ppop'); } fx.pts>0?SFX.ding():SFX.zero();
       if(fx.done && !window._fmWon){ window._fmWon=true; setTimeout(()=>{ SFX.win(); showWinner(B.teams[B.fm.team].name,null,true); },900); } break; }
+    case 'faceoff': showBanner('Face-off!',1600); SFX.steal(); break;
+    case 'buzz': showBanner(`${esc(B.teams[fx.t].name)}<small>buzzed in first!</small>`,1500); SFX.reveal(); break;
+    case 'fowin': showBanner(`${esc(B.teams[fx.t].name)}<small>win the face-off!</small>`,2400); SFX.award(); break;
+    case 'gamewin': SFX.win(); showWinner(B.teams[fx.t].name,B.teams[fx.t].score); break;
+    case 'fmfinal': if(!fx.win){ SFX.zero(); showBanner(`Final: ${fx.total}<small>so close!</small>`,4000); } else if(!window._fmWon){ window._fmWon=true; SFX.win(); showWinner(B.teams[B.fm.team].name,null,true); } break;
     case 'dup': SFX.dup(); showBanner('Try again!<small>Already said</small>',1400); break;
     case 'tstart': lastTick=-1; window._fmWon=false; break;
     case 'timeup': SFX.timeup(); showBanner("Time's up!",1800); break;
