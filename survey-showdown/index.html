@@ -154,6 +154,7 @@ details.manual .row button{font-size:13px;padding:8px 10px}
 .tile.empty .f .num{display:none}
 .tile .b{transform:rotateX(180deg);background:linear-gradient(180deg,#ffe58a,var(--gold) 50%,#f39c12);border:.2vw solid #fff3c4;color:#1b1030;padding:0 0 0 1.4vw;overflow:hidden}
 .tile .b .at{flex:1;font-size:2vw;text-transform:uppercase;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .b .at small{display:block;font-size:1.15vw;margin-top:.35vw;opacity:.75;overflow:hidden;text-overflow:ellipsis}
 .tile .b .ap{height:100%;min-width:6.5vw;display:grid;place-items:center;font-size:2.8vw;background:#1b1030;color:var(--gold)}
 .tile.flash .b{animation:flash .9s}
 @keyframes flash{0%,100%{filter:none}30%{filter:brightness(1.6)}}
@@ -462,6 +463,14 @@ Cookies | cookie | biscotti | italian cookies = 16
 Rice Krispie squares | rice crispies squares | rice crispie squares | rice krispies | rice crispies | rice crispy squares | rice krispie treats | krispie squares = 12
 Trippa | tripe = 9
 Hot peppers | hot pepper | peppers | pepper | pickled peppers | spicy peppers = 7
+
+If you were stuck on a deserted island, which top 6 family members would you want to be stuck with?
+Dante – The King | dante | the king | king = 32
+Nonno Tony – The Butcher | nonno tony | tony | butcher | the butcher = 24
+Zia Marisa – The Oracle | zia marisa | marisa | zia | oracle | the oracle = 16
+Zio Johnny – The Builder | zio johnny | johnny | zio | builder | the builder = 12
+Anthony – The Survivalist | anthony | survivalist | the survivalist = 9
+Rocco – The Story Teller | rocco | story teller | storyteller | the storyteller = 7
 `;
 
 const BUILTIN_MAIN = `
@@ -1589,7 +1598,7 @@ function renderBoard(prev){
     const tiles=[]; for(let i=0;i<8;i++){ const a=r.q.answers[i];
       tiles.push(`<div class="tile ${a?'':'empty'} ${a&&r.revealed[i]?'rev':''}" id="tl${i}"><div class="in">
         <div class="f"><div class="num">${i+1}</div></div>
-        <div class="b"><div class="at">${a?esc(a.text):''}</div><div class="ap">${a?a.pts:''}</div></div></div></div>`); }
+        <div class="b"><div class="at">${a?tileText(a.text):''}</div><div class="ap">${a?a.pts:''}</div></div></div></div>`); }
     v.innerHTML=`<div class="bwrap">
       <div class="bround">Round ${B.roundNo}<span class="mult" id="bMult"></span></div>
       <div class="bq" id="bQ"></div>
@@ -1605,6 +1614,7 @@ function renderBoard(prev){
   r.q.answers.forEach((a,i)=>{ const el=$('#tl'+i); if(el) el.classList.toggle('rev',!!r.revealed[i]); });
   $('#bStr').innerHTML=r.phase==='play'||r.phase==='steal'?Array.from({length:r.strikes},()=>'<span>✕</span>').join(''):'';
 }
+function tileText(t){ const [m,...rest]=String(t).split(/\s+[-–—]\s+/); return esc(m)+(rest.length?`<small>${esc(rest.join(' – '))}</small>`:''); }
 function bracketHTML(){
   const T=B.tour, M=T.matches;
   const box=(i)=>{ const m=M[i]; const rows=['a','b'].map((k,j)=>{ const t=m[k];
