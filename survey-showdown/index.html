@@ -1081,8 +1081,16 @@ function mult(){ const m=S.mults; return m[Math.min(S.roundNo-1,m.length-1)]||1;
 function pickQuestion(exceptId){
   const P=pools().main; let avail=P.filter(q=>!S.used.includes(q.id)&&q.id!==exceptId);
   if(!avail.length){ S.used=[]; avail=P.filter(q=>q.id!==exceptId); }
-  const mine=avail.filter(q=>q.id.startsWith('fam')||q.id.startsWith('c'));
-  if(mine.length && SETTINGS.source!=='builtin' && (!S.tour || S.roundNo%2===1)) avail=mine;
+  // Sprinkle family/own questions in at random spots, but make sure every one comes up
+  // within the expected number of rounds (about 5 for one game, 18 for a tournament).
+  const isMine=q=>q.id.startsWith('fam')||q.id.startsWith('c');
+  const mine=avail.filter(isMine), other=avail.filter(q=>!isMine(q));
+  S.qCount=(S.qCount||0);
+  if(mine.length && other.length && SETTINGS.source!=='builtin'){
+    const expected=S.tour?18:5, slotsLeft=Math.max(1,expected-S.qCount);
+    avail = Math.random() < mine.length/slotsLeft ? mine : other;
+  }
+  S.qCount++;
   const q=avail[Math.floor(Math.random()*avail.length)]||P[0];
   S.used.push(q.id); return JSON.parse(JSON.stringify(q));
 }
