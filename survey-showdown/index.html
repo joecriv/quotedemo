@@ -1111,6 +1111,18 @@ function pickQuestion(exceptId){
   const isMine=q=>q.id.startsWith('fam')||q.id.startsWith('c');
   const mine=avail.filter(isMine), other=avail.filter(q=>!isMine(q));
   S.qCount=(S.qCount||0);
+  if(S.tour && SETTINGS.source!=='builtin'){
+    // Tournament: exactly ONE family question per game, at a random round (1 or 2, so the
+    // game can't end before it comes up; a game to 150 can't finish in round 1).
+    const T=S.tour;
+    if(T.famFor!==T.cur){ T.famFor=T.cur; T.famDone=false; T.famRound=S.target>=150?1+Math.floor(Math.random()*2):1; }
+    const wantFam=!T.famDone && S.roundNo>=T.famRound && mine.length>0;
+    avail = wantFam ? mine : (other.length?other:avail);
+    S.qCount++;
+    const q=avail[Math.floor(Math.random()*avail.length)]||P[0];
+    if(isMine(q)) T.famDone=true;
+    S.used.push(q.id); return JSON.parse(JSON.stringify(q));
+  }
   if(mine.length && other.length && SETTINGS.source!=='builtin'){
     const expected=S.tour?18:5, slotsLeft=Math.max(1,expected-S.qCount);
     avail = Math.random() < mine.length/slotsLeft ? mine : other;
