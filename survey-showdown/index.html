@@ -188,6 +188,21 @@ details.manual .row button{font-size:13px;padding:8px 10px}
 .join .code{font-family:"Arial Black",Impact,sans-serif;font-size:11vw;letter-spacing:2vw;color:#fff;background:linear-gradient(180deg,#1a1150,#0a0628);border:.4vw solid var(--gold);border-radius:2vw;padding:1vw 3vw 1vw 5vw;box-shadow:0 0 4vw rgba(255,200,61,.4)}
 .join .sm{font-size:1.3vw;color:var(--muted)}
 .wait{position:absolute;bottom:1.5vh;right:2vw;font:600 1vw system-ui,sans-serif;color:var(--muted)}
+/* bracket */
+.brk{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3vw;width:100%;flex:1;align-items:center;font-family:system-ui,"Segoe UI",Arial,sans-serif}
+.bcol{display:flex;flex-direction:column;gap:3vh;justify-content:center}
+.bcol h4{margin:0;text-align:center;font:800 1.3vw "Arial Black",Impact,sans-serif;color:var(--muted);letter-spacing:.2vw;text-transform:uppercase}
+.mbox{border-radius:1vw;background:rgba(10,6,40,.8);border:.25vw solid #3a2f80;overflow:hidden}
+.mbox.cur{border-color:var(--gold);box-shadow:0 0 3vw rgba(255,200,61,.5)}
+.mbox .ml{font-size:1vw;font-weight:800;color:var(--muted);padding:.5vw 1vw;text-transform:uppercase;letter-spacing:.1vw;background:#120c3a}
+.mbox.cur .ml{background:var(--gold);color:#1b1030}
+.mrow{display:flex;justify-content:space-between;gap:1vw;padding:.7vw 1vw;font-size:1.7vw;font-weight:800;border-top:.1vw solid #2a2370}
+.mrow.tbd{color:#6c64a8;font-weight:600;font-style:italic;font-size:1.3vw}
+.mrow.win{background:linear-gradient(90deg,var(--gold),#f39c12);color:#1b1030}
+.mrow.lose{opacity:.5}
+.champ{text-align:center;padding:2vw;border-radius:1.5vw;border:.35vw solid var(--gold);background:linear-gradient(180deg,#2a1d70,#120a3a);box-shadow:0 0 4vw rgba(255,200,61,.4)}
+.champ .cl{font:800 1.3vw "Arial Black",Impact,sans-serif;color:var(--gold);letter-spacing:.2vw}
+.champ .cn{font:900 3vw "Arial Black",Impact,sans-serif;color:#fff;margin-top:1vw}
 /* lightning */
 .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;width:100%;padding:1.5vw;border-radius:1.6vw;background:linear-gradient(180deg,#2a1d70,#120a3a);border:.35vw solid #6b55ff;box-shadow:0 0 4vw rgba(107,85,255,.45)}
 .lcol{display:flex;flex-direction:column;gap:1vw}
@@ -332,8 +347,13 @@ details.manual .row button{font-size:13px;padding:8px 10px}
       <div class="card">
         <h3>New game</h3>
         <div class="setup-grid">
-          <label>Family 1 name<input id="sT1" value="The Smiths"></label>
-          <label>Family 2 name<input id="sT2" value="The Joneses"></label>
+          <label style="grid-column:1/-1">Game type
+            <select id="sMode"><option value="single">One game — 2 families</option><option value="tour">Tournament — 4 teams, 5 games</option></select>
+          </label>
+          <label>Team 1 name<input id="sT1" value="The Smiths"></label>
+          <label>Team 2 name<input id="sT2" value="The Joneses"></label>
+          <label class="t34">Team 3 name<input id="sT3" value="Team 3"></label>
+          <label class="t34">Team 4 name<input id="sT4" value="Team 4"></label>
           <label>Points to win<input id="sTarget" type="number" value="300"></label>
           <label>Lightning Round goal<input id="sFmTarget" type="number" value="200"></label>
           <label>Round multipliers (comma separated)<input id="sMults" value="1,1,2,3"></label>
@@ -341,6 +361,7 @@ details.manual .row button{font-size:13px;padding:8px 10px}
             <select id="sSource"><option value="both">Family &amp; my questions first, then built-in</option><option value="mine">Only family &amp; my questions</option><option value="builtin">Only built-in (skip family)</option></select>
           </label>
         </div>
+        <p class="small t34">Tournament: Game 1 = Team 1 vs 2 · Game 2 = Team 3 vs 4 · Game 3 = the two winners · Game 4 = the two losers · Game 5 FINALE = winners of Games 3 and 4. Every game ends with the winner's own Lightning Round (bonus prize — doesn't affect the bracket). Tip: 150 points to win keeps each game shorter.</p>
         <p class="small">Multipliers: round 1 = ×1, round 2 = ×1, round 3 = ×2 (double), round 4+ = ×3 (triple). The last number repeats for every later round.</p>
         <label class="chk" style="margin:8px 0"><input type="checkbox" id="sAutoStrike"> Auto-strike when a typed answer isn't on the board</label>
         <label class="chk" style="margin:8px 0"><input type="checkbox" id="sHostSound"> Also play sounds on this (host) screen</label>
@@ -1013,7 +1034,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 let S=null;             // game state
 let HIST=[];            // undo stack
 let CUSTOM_TXT='';
-let SETTINGS={autoStrike:false,hostSound:false,source:'both'};
+let SETTINGS={autoStrike:false,hostSound:false,source:'both',mode:'single',t3:'Team 3',t4:'Team 4'};
 
 function pools(){
   const custom=[...parseSurveys(BUILTIN_FAMILY,'fam'),...parseSurveys(CUSTOM_TXT,'c')];
@@ -1024,9 +1045,35 @@ function pools(){
 }
 const blankFo=()=>({turn:null,ans:[null,null],winner:null,retry:0});
 function blankRound(q){ return {q, revealed:q.answers.map(()=>false), strikes:0, bank:0, control:null, phase:'intro', fo:blankFo(), awardedTo:null, awardAmt:0}; }
+const MLABELS=['Game 1','Game 2','Game 3 · Winners game','Game 4 · Losers game','Game 5 · FINALE'];
+const MSHORT=['Game 1','Game 2','Game 3','Game 4','Finale'];
+const MSRC=[[null,null],[null,null],['Winner of Game 1','Winner of Game 2'],['Loser of Game 1','Loser of Game 2'],['Winner of Game 3','Winner of Game 4']];
+function newTournament(names,target,fmTarget,mults){
+  S={ teams:[], target, fmTarget, mults, roundNo:1, used:[], showQ:true, view:'bracket', round:null, winner:null, fm:null,
+      tour:{names, cur:0, matches:MLABELS.map(label=>({label,a:null,b:null,win:null,sc:null}))} };
+  const M=S.tour.matches; M[0].a=0; M[0].b=1; M[1].a=2; M[1].b=3;
+  startMatch(0); save(); render(); push({k:'bracket'});
+}
+function startMatch(i){
+  const T=S.tour, m=T.matches[i]; T.cur=i;
+  S.teams=[{name:T.names[m.a],score:0},{name:T.names[m.b],score:0}];
+  S.roundNo=1; S.winner=null; S.fm=null; S.round=blankRound(pickQuestion()); S.view='bracket';
+}
+function loserOf(m){ return m.win==null?null:(m.win===m.a?m.b:m.a); }
+function recordWin(){
+  if(!S.tour||S.winner==null) return;
+  const M=S.tour.matches, m=M[S.tour.cur];
+  m.win=S.winner===0?m.a:m.b; m.sc=[S.teams[0].score,S.teams[1].score];
+  if(M[0].win!=null&&M[1].win!=null){ M[2].a=M[0].win; M[2].b=M[1].win; M[3].a=loserOf(M[0]); M[3].b=loserOf(M[1]); }
+  if(M[2].win!=null&&M[3].win!=null){ M[4].a=M[2].win; M[4].b=M[3].win; }
+}
+function nextMatch(){
+  if(!S.tour||S.tour.cur>=4) return;
+  snap(); startMatch(S.tour.cur+1); $('#tabs [data-tab=game]').click(); commit({k:'bracket'});
+}
 function newGame(t1,t2,target,fmTarget,mults){
   S={ teams:[{name:t1,score:0},{name:t2,score:0}], target, fmTarget, mults, roundNo:1, used:[], showQ:true,
-      view:'title', round:null, winner:null, fm:null };
+      view:'title', round:null, winner:null, fm:null, tour:null };
   S.round=blankRound(pickQuestion());
   save(); render(); push();
 }
@@ -1035,7 +1082,7 @@ function pickQuestion(exceptId){
   const P=pools().main; let avail=P.filter(q=>!S.used.includes(q.id)&&q.id!==exceptId);
   if(!avail.length){ S.used=[]; avail=P.filter(q=>q.id!==exceptId); }
   const mine=avail.filter(q=>q.id.startsWith('fam')||q.id.startsWith('c'));
-  if(mine.length && SETTINGS.source!=='builtin') avail=mine;
+  if(mine.length && SETTINGS.source!=='builtin' && (!S.tour || S.roundNo%2===1)) avail=mine;
   const q=avail[Math.floor(Math.random()*avail.length)]||P[0];
   S.used.push(q.id); return JSON.parse(JSON.stringify(q));
 }
@@ -1101,7 +1148,7 @@ function award(t, stolen){
   snap();
   const amt=r.bank; S.teams[t].score+=amt; r.phase='over'; r.awardedTo=t; r.awardAmt=amt; r.bank=0;
   let fx={k:'award',t,amt,stolen:!!stolen};
-  if(S.teams[t].score>=S.target && S.winner==null){ S.winner=t; fx.win=true; }
+  if(S.teams[t].score>=S.target && S.winner==null){ S.winner=t; fx.win=true; recordWin(); }
   fb('','');
   commit(fx);
   setTimeout(()=>{ if(S.round===r) revealRest(); },fx.win?9000:3200);
@@ -1115,7 +1162,7 @@ function revealRest(){
 }
 function endNow(){
   const [a,b]=S.teams.map(t=>t.score); if(a===b) return;
-  snap(); S.winner=a>b?0:1; commit({k:'gamewin',t:S.winner});
+  snap(); S.winner=a>b?0:1; recordWin(); commit({k:'gamewin',t:S.winner});
 }
 function swapQuestion(id){
   snap();
@@ -1151,6 +1198,12 @@ const multName=m=>m===2?'double points':m===3?'triple points':m>3?`×${m} points
 function hostStep(){
   const r=S.round, T=S.teams, n=i=>`<b>${esc(T[i].name)}</b>`, fo=r.fo, mm=mult();
   const o={track:-1,head:'',text:'',btns:'',ans:false};
+  const tour=S.tour, cur=tour?tour.cur:0;
+  if(tour && (S.view==='title'||S.view==='bracket') && r.phase==='intro' && !r.revealed.some(Boolean) && S.roundNo===1){
+    o.head=`Next up: ${MLABELS[cur]}`;
+    o.text=`${n(0)} vs ${n(1)}. First to <b>${S.target}</b> wins this game, then the winner plays their own Lightning Round. The bracket is showing on the TV.`+(cur===4?' <b>This is the FINALE — the winner is the tournament champion!</b>':'');
+    o.btns=BT('startRound',`▶ Start ${MSHORT[cur]}`,'primary'); return o;
+  }
   if(S.view==='title' && r.phase==='intro' && !r.revealed.some(Boolean)){
     o.head='Ready to play?';
     o.text=`The TV shows ${n(0)} vs ${n(1)}. First family to <b>${S.target}</b> points wins. (Change family names in <b>Setup</b>.)`;
@@ -1200,7 +1253,14 @@ function hostStep(){
   // over
   o.track=3;
   o.head=`${esc(T[r.awardedTo].name)} get ${r.awardAmt} points!`;
-  if(S.winner!=null){
+  if(S.winner!=null && tour){
+    const w=n(S.winner), l=n(1-S.winner);
+    const where=[`${w} go to the <b>Winners game</b>. ${l} go to the <b>Losers game</b>.`,`${w} go to the <b>Winners game</b>. ${l} go to the <b>Losers game</b>.`,
+      `${w} go to the <b>FINALE</b>! ${l} are done for the night.`,`${w} get a second chance in the <b>FINALE</b>! ${l} are done for the night.`,
+      `🏆 ${w} are the <b>TOURNAMENT CHAMPIONS</b>!`][cur];
+    o.text=`🏆 ${w} win ${MSHORT[cur]}! ${where} Now pick two players from ${w} for their <b>Lightning Round</b> (bonus prize).`;
+    o.btns=BT('toFM',`⚡ ${esc(T[S.winner].name)}'s Lightning Round`,'primary')+(cur<4?BT('nextMatch',`Skip it → ${MSHORT[cur+1]}`):BT('showBracket','Show final bracket on TV'));
+  } else if(S.winner!=null){
     o.text=`🏆 ${n(S.winner)} reached ${S.target} and <b>WIN THE GAME</b>! Now pick two of their players for the <b>Lightning Round</b> to try for the big prize.`;
     o.btns=BT('toFM','⚡ Start the Lightning Round','primary')+BT('newgame','Start a new game');
   } else {
@@ -1228,7 +1288,7 @@ function render(){
   if(!r.fo) r.fo=blankFo();
   const st=hostStep();
   const steps=['Face-off','Play','Steal','Points'];
-  $('#track').innerHTML=`<span class="rl">Round ${S.roundNo}${mm>1?` · ×${mm}`:''}</span>`+steps.map((x,i)=>`<span class="${i===st.track?'now':i<st.track?'done':''}">${x}</span>`).join('');
+  $('#track').innerHTML=`<span class="rl">${S.tour?MSHORT[S.tour.cur]+' · ':''}Round ${S.roundNo}${mm>1?` · ×${mm}`:''}</span>`+steps.map((x,i)=>`<span class="${i===st.track?'now':i<st.track?'done':''}">${x}</span>`).join('');
   $('#stepHead').innerHTML=st.head; $('#stepText').innerHTML=st.text; $('#stepBtns').innerHTML=st.btns;
   $('#ansArea').classList.toggle('hidden',!st.ans);
   $('#strikeBtn').textContent=st.strike||'✕ Wrong answer';
@@ -1238,7 +1298,8 @@ function render(){
   $('#phaseBtns').innerHTML=[0,1].map(i=>`<button data-act="ctrl${i}">${n(i)} plays</button>`).join('')+
     (r.bank?[0,1].map(i=>`<button data-act="award${i}">Give bank (${r.bank}) to ${n(i)}</button>`).join(''):'')+
     `<button data-act="revealRest">Reveal remaining answers</button><button data-act="next">Skip to next round</button><button data-act="title">Show welcome screen</button>`+
-    (T[0].score!==T[1].score?`<button data-act="endNow">End game now (leader wins)</button>`:'');
+    (T[0].score!==T[1].score&&S.winner==null?`<button data-act="endNow">End game now (leader wins)</button>`:'')+
+    (S.tour?`<button data-act="showBracket">Show bracket on TV</button>`:'');
   // question/answers
   $('#hQuestion').textContent=r.q.q;
   $('#hAnswers').innerHTML=r.q.answers.map((a,i)=>`
@@ -1324,7 +1385,11 @@ function fmStepRender(){
   else if(f.stage==='p2'){ h=`Player 2 — ${f.timer.dur} seconds`; t=`Tap Start, read the same 5 questions, type each answer. Needs <b>${Math.max(0,tgt-fmTotal())}</b> more points.`;
     b=(running?FB('pause','⏸ Pause timer'):FB('tstart',`▶ Start ${Math.ceil(timerLeft(f.timer))}-second timer`,'good'))+FB('dup','🔁 Duplicate!','danger')+FB('p2done','Done → show answers ▶','primary'); }
   else if(f.stage==='p2rev'){ h="Show Player 2's answers on TV"; t=`They have ${fmTotal()} so far and need ${tgt}. Moment of truth…`; b=FB('rev','▶ Reveal Player 2\'s answers','primary'); }
-  else if(f.stage==='done'){ const tot=fmTotal(); h=tot>=tgt?`🎉 ${esc(T[f.team].name)} WIN with ${tot} points!`:`So close — ${tot} points`; t=tot>=tgt?'They beat the goal and win the big prize. Great game!':`They needed ${tgt}. Great game anyway!`; b=FB('newgame','Start a new game','primary')+FB('again','Play another Lightning Round'); }
+  else if(f.stage==='done'){ const tot=fmTotal(); h=tot>=tgt?`🎉 ${esc(T[f.team].name)} WIN with ${tot} points!`:`So close — ${tot} points`; t=tot>=tgt?'They beat the goal and win the big prize. Great game!':`They needed ${tgt}. Great game anyway!`;
+    const tr=S.tour;
+    if(tr && tr.cur<4){ const nm=tr.matches[tr.cur+1]; const nn=i=>nm[i]!=null?esc(tr.names[nm[i]]):'?'; b=FB('nextMatch',`▶ Next: ${MSHORT[tr.cur+1]} — ${nn('a')} vs ${nn('b')}`,'primary'); t+=' The bracket shows on the TV next.'; }
+    else if(tr){ t+=` <b>${esc(tr.names[tr.matches[4].win])}</b> are the tournament champions! 🏆`; b=FB('showBracket','🏆 Show final bracket on TV','primary')+FB('newgame','Start a new tournament'); }
+    else b=FB('newgame','Start a new game','primary')+FB('again','Play another Lightning Round'); }
   $('#fmHead').innerHTML=h; $('#fmText').innerHTML=t; $('#fmBtns').innerHTML=b;
 }
 function fmAct(a){
@@ -1338,6 +1403,8 @@ function fmAct(a){
     case 'rev': fmSeq(()=>{ if(f.player===0){ f.stage='p2ready'; commit(); } else { f.hideP1=false; f.stage='done'; const tot=fmTotal(); commit({k:'fmfinal',total:tot,win:tot>=S.fmTarget}); } }); break;
     case 'p2go': snap(); f.player=1; f.hideP1=true; f.stage='p2'; f.timer={dur:25,endsAt:null,remaining:25}; buildFMTable(); commit(); break;
     case 'dup': push({k:'dup'}); break;
+    case 'nextMatch': nextMatch(); break;
+    case 'showBracket': S.view='bracket'; commit({k:'champ'}); break;
     case 'newgame': $('#tabs [data-tab=setup]').click(); break;
   }
 }
@@ -1357,7 +1424,12 @@ function initHost(){
   $('#sAutoStrike').checked=SETTINGS.autoStrike; $('#sHostSound').checked=SETTINGS.hostSound; $('#sSource').value=SETTINGS.source;
   try{ S=JSON.parse(localStorage.getItem(CH+':state')||'null'); }catch(e){ S=null; }
   if(!S) newGame('The Smiths','The Joneses',300,200,[1,1,2,3]);
-  $('#sT1').value=S.teams[0].name; $('#sT2').value=S.teams[1].name; $('#sTarget').value=S.target; $('#sFmTarget').value=S.fmTarget; $('#sMults').value=S.mults.join(',');
+  $('#sMode').value=S.tour?'tour':SETTINGS.mode||'single';
+  const nm=S.tour?S.tour.names:[S.teams[0].name,S.teams[1].name,SETTINGS.t3,SETTINGS.t4];
+  $('#sT1').value=nm[0]; $('#sT2').value=nm[1]; $('#sT3').value=nm[2]||'Team 3'; $('#sT4').value=nm[3]||'Team 4';
+  const modeUI=()=>{ const t=$('#sMode').value==='tour'; document.querySelectorAll('.t34').forEach(e=>e.classList.toggle('hidden',!t)); $('#newGameBtn').textContent=t?'Start New Tournament':'Start New Game'; };
+  $('#sMode').onchange=()=>{ if($('#sMode').value==='tour' && +$('#sTarget').value===300) $('#sTarget').value=150; if($('#sMode').value==='single' && +$('#sTarget').value===150) $('#sTarget').value=300; modeUI(); };
+  modeUI(); $('#sTarget').value=S.target; $('#sFmTarget').value=S.fmTarget; $('#sMults').value=S.mults.join(',');
   fillPick(); render(); buildFMTable();
 
   onMsg(m=>{ if(m.type==='hello'){ setConn(true); push(); } else if(m.type==='ping'){ setConn(true); } });
@@ -1394,6 +1466,8 @@ function initHost(){
       case 'endNow': endNow(); break;
       case 'title': S.view='title'; commit(); break;
       case 'toFM': goFM(); break;
+      case 'nextMatch': nextMatch(); break;
+      case 'showBracket': S.view='bracket'; commit(); break;
       case 'newgame': $('#tabs [data-tab=setup]').click(); break;
     }};
   $('#stepBtns').onclick=onAct; $('#phaseBtns').onclick=onAct;
@@ -1402,9 +1476,12 @@ function initHost(){
   $('#pickQ').onchange=e=>{ if(e.target.value){ swapQuestion(e.target.value); e.target.value=''; } };
   // setup
   $('#newGameBtn').onclick=()=>{ if(!confirm('Start a brand new game? Scores reset to 0.')) return; applySettings(); HIST=[];
-    newGame($('#sT1').value||'Family 1',$('#sT2').value||'Family 2',+$('#sTarget').value||300,+$('#sFmTarget').value||200,parseMults());
+    if($('#sMode').value==='tour') newTournament([1,2,3,4].map(i=>$('#sT'+i).value||'Team '+i),+$('#sTarget').value||150,+$('#sFmTarget').value||200,parseMults());
+    else newGame($('#sT1').value||'Family 1',$('#sT2').value||'Family 2',+$('#sTarget').value||300,+$('#sFmTarget').value||200,parseMults());
     $('#tabs [data-tab=game]').click(); buildFMTable(); };
-  $('#saveNamesBtn').onclick=()=>{ applySettings(); snap(); S.teams[0].name=$('#sT1').value; S.teams[1].name=$('#sT2').value; S.target=+$('#sTarget').value||300; S.fmTarget=+$('#sFmTarget').value||200; S.mults=parseMults(); commit(); };
+  $('#saveNamesBtn').onclick=()=>{ applySettings(); snap();
+    if(S.tour){ S.tour.names=[1,2,3,4].map(i=>$('#sT'+i).value||'Team '+i); const m=S.tour.matches[S.tour.cur]; S.teams[0].name=S.tour.names[m.a]; S.teams[1].name=S.tour.names[m.b]; }
+    else { S.teams[0].name=$('#sT1').value; S.teams[1].name=$('#sT2').value; } S.target=+$('#sTarget').value||300; S.fmTarget=+$('#sFmTarget').value||200; S.mults=parseMults(); commit(); };
   $('#saveCustom').onclick=()=>{ CUSTOM_TXT=$('#customQ').value; const n=parseSurveys(CUSTOM_TXT,'c').length; save(); fillPick(); $('#customMsg').textContent=`Saved ${n} question${n===1?'':'s'}.`; };
   // FM
   $('#fmStart').onclick=()=>{ if(S.fm&&!confirm('Deal new Lightning Round questions? Current answers are cleared.')) return; fmStart(); };
@@ -1447,7 +1524,7 @@ function linkRoom(code){
   updPill();
 }
 function parseMults(){ const a=$('#sMults').value.split(/[ ,]+/).map(Number).filter(n=>n>0); return a.length?a:[1,1,2,3]; }
-function applySettings(){ SETTINGS.autoStrike=$('#sAutoStrike').checked; SETTINGS.hostSound=$('#sHostSound').checked; SETTINGS.source=$('#sSource').value; save(); fillPick(); }
+function applySettings(){ SETTINGS.mode=$('#sMode').value; SETTINGS.t3=$('#sT3').value; SETTINGS.t4=$('#sT4').value; SETTINGS.autoStrike=$('#sAutoStrike').checked; SETTINGS.hostSound=$('#sHostSound').checked; SETTINGS.source=$('#sSource').value; save(); fillPick(); }
 function fillPick(){ const P=pools().main; $('#pickQ').innerHTML='<option value="">Pick a question…</option>'+P.map(q=>`<option value="${esc(q.id)}">${esc(q.q)}</option>`).join(''); }
 
 /* =====================================================================
@@ -1482,6 +1559,7 @@ function renderBoard(prev){
   if(!B) return;
   const v=$('#bView'); const r=B.round;
   let key=B.view+'|'+(B.view==='round'?r.q.id+B.roundNo:'')+'|'+(B.view==='fm'&&B.fm?B.fm.qs.map(q=>q.id).join(','):'');
+  if(B.view==='bracket' && B.tour){ v.innerHTML=bracketHTML(); BLAYOUT='bracket'; return; }
   if(B.view==='title'){
     v.innerHTML=`<div class="bsplash"><div class="btitle">Survey<br>Showdown</div>
       <div class="vs">${teamBox(0)}<div class="vsx">VS</div>${teamBox(1)}</div>
@@ -1510,6 +1588,21 @@ function renderBoard(prev){
   [0,1].forEach(i=>{ const el=$('#bt'+i); const c=r.control===i&&r.phase!=='over'; el.classList.toggle('ctrl',c); el.querySelector('.sc').textContent=B.teams[i].score; el.querySelector('.nm').textContent=B.teams[i].name; });
   r.q.answers.forEach((a,i)=>{ const el=$('#tl'+i); if(el) el.classList.toggle('rev',!!r.revealed[i]); });
   $('#bStr').innerHTML=r.phase==='play'||r.phase==='steal'?Array.from({length:r.strikes},()=>'<span>✕</span>').join(''):'';
+}
+function bracketHTML(){
+  const T=B.tour, M=T.matches;
+  const box=(i)=>{ const m=M[i]; const rows=['a','b'].map((k,j)=>{ const t=m[k];
+      if(t==null) return `<div class="mrow tbd"><span>${esc(MSRC[i][j])}</span></div>`;
+      const cls=m.win==null?'':(m.win===t?'win':'lose');
+      return `<div class="mrow ${cls}"><span>${esc(T.names[t])}</span><span>${m.sc?m.sc[j]:''}</span></div>`; }).join('');
+    return `<div class="mbox ${i===T.cur&&m.win==null?'cur':''}"><div class="ml">${esc(m.label)}</div>${rows}</div>`; };
+  const champ=M[4].win!=null?esc(T.names[M[4].win]):'?';
+  return `<div class="bwrap"><div class="btitle" style="font-size:4.5vw">Family Tournament</div>
+    <div class="brk">
+      <div class="bcol"><h4>Opening games</h4>${box(0)}${box(1)}</div>
+      <div class="bcol"><h4>Second games</h4>${box(2)}${box(3)}</div>
+      <div class="bcol"><h4>Finale</h4>${box(4)}<div class="champ"><div class="cl">CHAMPIONS</div><div class="cn">${champ}</div></div></div>
+    </div></div>`;
 }
 function renderLightning(prev,key){
   const f=B.fm, v=$('#bView');
@@ -1558,7 +1651,9 @@ function playFx(fx){
       showBanner(`+${fx.amt}<small>${esc(B.teams[fx.t].name)}${fx.stolen?' steal it!':''}</small>`,3000);
       if(fx.win) setTimeout(()=>{ SFX.win(); showWinner(B.teams[fx.t].name, B.teams[fx.t].score); },2600);
       break; }
-    case 'newround': { const m=B.mults[Math.min(B.roundNo-1,B.mults.length-1)]||1; showBanner(`Round ${B.roundNo}${m>1?`<small>${m===2?'Double':m===3?'Triple':'×'+m} points!</small>`:''}`,2200); SFX.reveal(); break; }
+    case 'bracket': showBanner(B.tour?`Up next<small>${esc(MLABELS[B.tour.cur])}</small>`:'Bracket',2600); SFX.steal(); break;
+    case 'champ': if(B.tour&&B.tour.matches[4].win!=null){ SFX.win(); confetti(6000); } break;
+    case 'newround': { const m=B.mults[Math.min(B.roundNo-1,B.mults.length-1)]||1; showBanner(`${B.tour&&B.roundNo===1?MSHORT[B.tour.cur]+' · ':''}Round ${B.roundNo}${m>1?`<small>${m===2?'Double':m===3?'Triple':'×'+m} points!</small>`:''}`,2200); SFX.reveal(); break; }
     case 'fmstart': window._fmWon=false; showBanner('Lightning Round!',2200); SFX.steal(); break;
     case 'fmtext': { const el=$(`#lr${fx.p}_${fx.i}`); if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } SFX.reveal(); break; }
     case 'fmpts': { const el=$(`#lr${fx.p}_${fx.i}`); if(el){ el.classList.remove('ppop'); void el.offsetWidth; el.classList.add('ppop'); } fx.pts>0?SFX.ding():SFX.zero();
