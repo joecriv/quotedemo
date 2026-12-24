@@ -338,7 +338,7 @@ details.manual .row button{font-size:13px;padding:8px 10px}
           <label>Lightning Round goal<input id="sFmTarget" type="number" value="200"></label>
           <label>Round multipliers (comma separated)<input id="sMults" value="1,1,2,3"></label>
           <label>Questions to use
-            <select id="sSource"><option value="both">Built-in + my questions</option><option value="mine">Only my questions</option><option value="builtin">Only built-in</option></select>
+            <select id="sSource"><option value="both">Family &amp; my questions first, then built-in</option><option value="mine">Only family &amp; my questions</option><option value="builtin">Only built-in (skip family)</option></select>
           </label>
         </div>
         <p class="small">Multipliers: round 1 = ×1, round 2 = ×1, round 3 = ×2 (double), round 4+ = ×3 (triple). The last number repeats for every later round.</p>
@@ -424,6 +424,17 @@ Wear a coat | jacket = 8"></textarea>
 /* =====================================================================
    SURVEY DATA  —  "Answer | alias | alias = points"
    ===================================================================== */
+/* Family pack: these come up first, before the regular questions */
+const BUILTIN_FAMILY = `
+Name the top 6 things Nonno Tony likes to do.
+Love his family | family | his family | spend time with family | grandkids | grandchildren | kids | love = 32
+Eat | eating | food | pasta | dinner | cook | cooking = 24
+Fish | fishing | go fishing = 16
+Go to Florida | florida | miami | travel | vacation = 12
+Play poker | poker | cards | play cards | card games | gamble | gambling = 9
+Be a comedian | comedian | jokes | tell jokes | make people laugh | be funny | funny | joke around = 7
+`;
+
 const BUILTIN_MAIN = `
 Name something people do right after waking up.
 Check their phone | phone | look at phone = 31
@@ -1005,9 +1016,10 @@ let CUSTOM_TXT='';
 let SETTINGS={autoStrike:false,hostSound:false,source:'both'};
 
 function pools(){
-  const custom=parseSurveys(CUSTOM_TXT,'c');
+  const custom=[...parseSurveys(BUILTIN_FAMILY,'fam'),...parseSurveys(CUSTOM_TXT,'c')];
   const main = SETTINGS.source==='mine'?custom : SETTINGS.source==='builtin'?parseSurveys(BUILTIN_MAIN,'m') : [...parseSurveys(BUILTIN_MAIN,'m'),...custom];
-  const fm = SETTINGS.source==='mine'&&custom.length?custom : [...parseSurveys(BUILTIN_FM,'f'),...custom];
+  const own=custom.filter(q=>!q.id.startsWith('fam'));
+  const fm = SETTINGS.source==='mine'&&own.length>=5?own : [...parseSurveys(BUILTIN_FM,'f'),...own];
   return {main: main.length?main:parseSurveys(BUILTIN_MAIN,'m'), fm};
 }
 const blankFo=()=>({turn:null,ans:[null,null],winner:null,retry:0});
@@ -1022,6 +1034,8 @@ function mult(){ const m=S.mults; return m[Math.min(S.roundNo-1,m.length-1)]||1;
 function pickQuestion(exceptId){
   const P=pools().main; let avail=P.filter(q=>!S.used.includes(q.id)&&q.id!==exceptId);
   if(!avail.length){ S.used=[]; avail=P.filter(q=>q.id!==exceptId); }
+  const mine=avail.filter(q=>q.id.startsWith('fam')||q.id.startsWith('c'));
+  if(mine.length && SETTINGS.source!=='builtin') avail=mine;
   const q=avail[Math.floor(Math.random()*avail.length)]||P[0];
   S.used.push(q.id); return JSON.parse(JSON.stringify(q));
 }
