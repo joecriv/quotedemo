@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Crivello Feud">
+<meta name="theme-color" content="#0b0820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Crivello Feud!</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
@@ -308,6 +315,12 @@ body.tv{background:#000}
 #adPick .adopt.now small{color:#ffc83d}#adPick .adopt .go{font-size:20px;color:#ffc83d}
 #adPick .adnote{font-size:13px;color:#a9a3d9;text-align:center}
 #adLayer{position:absolute;inset:0;z-index:30;background:#000;overflow:hidden}
+.adSnd{position:absolute;left:50%;bottom:calc(8*var(--v));transform:translateX(-50%);z-index:5;font-family:var(--show);font-size:calc(3*var(--u));padding:calc(1.4*var(--v)) calc(3*var(--u));border-radius:calc(2*var(--u));border:calc(.3*var(--u)) solid #fff;background:#e8002d;color:#fff;box-shadow:0 0 calc(3*var(--u)) rgba(0,0,0,.8);animation:sndPulse 1s ease-in-out infinite alternate;cursor:pointer}
+@keyframes sndPulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.08)}}
+#fsHelp{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:18px}
+#fsHelp .box{background:#17123a;border:2px solid #ffc83d;border-radius:18px;padding:20px;max-width:420px;color:#fff;font-size:16px;line-height:1.45}
+#fsHelp h3{margin:0 0 10px;font-size:20px}#fsHelp ol{padding-left:22px;margin:8px 0}#fsHelp li{margin:6px 0}
+#fsHelp button{margin-top:12px;width:100%;padding:12px;border-radius:12px;border:0;background:#ffc83d;color:#111;font-weight:900;font-size:16px}
 .oSpin{position:absolute;left:0;right:0;bottom:calc(5*var(--v));text-align:center;font-family:Georgia,serif;pointer-events:none;animation:oIn .5s ease-out both}
 .oSpin .oq{font-size:calc(2.3*var(--u));letter-spacing:calc(.4*var(--u));color:#fff;font-weight:700;display:inline-block;padding:calc(.3*var(--v)) calc(1.5*var(--u));background:rgba(25,0,45,.72);border-radius:calc(1*var(--u));text-shadow:0 2px 3px #000,0 0 calc(1.5*var(--u)) rgba(190,120,255,.9);font-style:italic}
 .oSpin .oName{display:inline-block;margin-top:calc(.8*var(--v));padding:calc(.6*var(--v)) calc(2.5*var(--u));font-family:var(--show);font-size:calc(5.4*var(--u));color:#fff;background:linear-gradient(#7b2cff,#3c0a8a);border:calc(.35*var(--u)) solid #f0c25a;border-radius:calc(1.4*var(--u));box-shadow:0 0 calc(3*var(--u)) rgba(170,90,255,.9);min-width:calc(30*var(--u))}
@@ -477,6 +490,7 @@ body.tv{background:#000}
     <div style="flex:1"></div>
     <button class="primary" id="openBoardBtn">📺 Open TV Board</button>
     <button id="adBtn" title="Play a commercial on the TV">📺 Ad break</button>
+    <button id="fsBtn" title="Full screen">⛶ Full screen</button>
     <button id="undoBtn" title="Undo last action">↶ Undo</button>
   </div>
   <div class="tabs" id="tabs">
@@ -1795,6 +1809,7 @@ function initHost(){
     setTimeout(()=>push(),800);
   };
   $('#adBtn').onclick=()=>adBreak();
+  $('#fsBtn').onclick=goFull; if(isStandalone()) $('#fsBtn').classList.add('hidden');
   setInterval(()=>{ const b=$('#adBtn'); if(b){ const on=adOn(); b.textContent=on?'📺 Ad playing…':'📺 Ad break'; b.classList.toggle('primary',on); } },500);
   $('#undoBtn').onclick=()=>{ if(!HIST.length) return; S=JSON.parse(HIST.pop()); save(); render(); buildFMTable(); push(); };
   $('#tabs').onclick=e=>{ const t=e.target.dataset.tab; if(!t) return;
@@ -1888,7 +1903,8 @@ let B=null, BLAYOUT='', bannerTimer=null, lastTick=-1, CLOCK=0;
 function initBoard(){
   document.title='Crivello Feud! — TV';
   $('#board').classList.remove('hidden'); document.body.classList.add('tv');
-  $('#unlock').onclick=()=>{ ac()&&AC.resume(); adPreload(); $('#unlock').classList.add('hidden'); setTimeout(SFX.jingle,200); if(B&&B.view==='title'){ BLAYOUT=''; renderBoard(null); } const d=document.documentElement; (d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d); };
+  $('#unlock').onclick=()=>{ ac()&&AC.resume(); unlockMedia(); adPreload(); $('#unlock').classList.add('hidden'); setTimeout(SFX.jingle,200); if(B&&B.view==='title'){ BLAYOUT=''; renderBoard(null); } const d=document.documentElement; if(canFS()){ try{ const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d); r&&r.catch&&r.catch(()=>{}); }catch(e){} } else if(!isStandalone() && /iPhone|iPod/.test(navigator.userAgent)) setTimeout(fsHelp,1500); };
+  document.addEventListener('pointerdown',()=>{ try{ ac()&&AC.resume(); }catch(e){} unlockMedia(); },{once:true,capture:true});
   $('#board').ondblclick=()=>{ const d=document.documentElement; if(!document.fullscreenElement) (d.requestFullscreen||d.webkitRequestFullscreen).call(d); else document.exitFullscreen(); };
   onMsg(m=>{ if(m.type==='state'){
     if(!m._retained && m.now) CLOCK=Date.now()-m.now;
@@ -2084,20 +2100,47 @@ function adLength(id){ if(ADS[id]&&ADS[id].video) return sdur(AD_DUR.bumper[0])+
 const BUMP_IN=`<div class="adsc bump"><div class="raysBg"></div><div class="logoPlate" style="animation-duration:.8s"><div class="lg1">CRIVELLO</div><div class="lg2" style="font-size:calc(9*var(--u))">FEUD!</div></div><div class="m pop" style="margin-top:calc(4*var(--v));animation-delay:.8s;position:relative">We'll be right back!</div></div>`;
 let AD=null;
 const AD_VER='v3';
+let AVID=null, ABUMP=null;
+function adVideoEl(){ if(!AVID){ AVID=document.createElement('video'); AVID.className='adVid'; AVID.setAttribute('playsinline',''); AVID.setAttribute('webkit-playsinline',''); AVID.playsInline=true; AVID.preload='auto'; } return AVID; }
+function bumpEl(){ if(!ABUMP){ ABUMP=new Audio(); ABUMP.preload='auto'; } return ABUMP; }
+function unlockMedia(){
+  if(AD) return;
+  try{ const v=adVideoEl(); v.muted=false; v.src='ads/silent.mp4'; const p=v.play(); p&&p.then(()=>{ if(/silent/.test(v.src)) v.pause(); }).catch(()=>{}); }catch(e){}
+  try{ const a=bumpEl(); a.src='ads/silent.mp3'; const p=a.play(); p&&p.then(()=>{ if(/silent/.test(a.src)) a.pause(); }).catch(()=>{}); }catch(e){}
+}
+function playBump(i){ try{ const a=bumpEl(); a.pause(); a.src=`ads/bumper-${i+1}.mp3?${AD_VER}`; a.currentTime=0; a.play().catch(()=>{}); return a; }catch(e){ return null; } }
+function soundBtn(run,v){
+  if(!run||AD!==run||$('#adLayer .adSnd')) return;
+  const b=document.createElement('button'); b.className='adSnd'; b.textContent='🔊 Tap for sound';
+  b.onclick=e=>{ e.stopPropagation(); v.muted=false; v.play().catch(()=>{}); try{ac()&&AC.resume();}catch(_){} b.remove(); };
+  $('#adLayer').appendChild(b);
+}
+function canFS(){ const d=document.documentElement; return !!(d.requestFullscreen||d.webkitRequestFullscreen); }
+function isStandalone(){ return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }
+function fsHelp(){
+  if($('#fsHelp')) return; const d=document.createElement('div'); d.id='fsHelp';
+  d.innerHTML=`<div class="box"><h3>⛶ Full screen on iPhone</h3>Safari on iPhone won't let a web page hide its address bar. To play with no browser bars:<ol><li>Tap the <b>Share</b> button (the square with an arrow ↑).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Crivello Feud</b> from the new icon on your home screen. It opens full screen, like an app.</li></ol>Do this on the phone you use as the remote, and on any phone or tablet you use as the TV.<button>Got it</button></div>`;
+  d.onclick=e=>{ if(e.target===d||e.target.tagName==='BUTTON') d.remove(); }; document.body.appendChild(d);
+}
+function goFull(){
+  const d=document.documentElement;
+  if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+  if(canFS()){ try{ const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d); r&&r.catch&&r.catch(()=>fsHelp()); }catch(e){ fsHelp(); } } else fsHelp();
+}
 function adClip(id,i){ const a=new Audio(`ads/${id}-${i+1}.mp3?${AD_VER}`); a.preload='auto'; return a; }
 function adPreload(){ if(window._adPre) return; window._adPre=[]; Object.values(ADS).forEach(a=>{ if(a.video){ const v=document.createElement('video'); v.preload='auto'; v.src=a.video+'?'+AD_VER; v.muted=true; window._adPre.push(v); } }); for(const id of Object.keys(AD_DUR)) AD_DUR[id].forEach((_,i)=>window._adPre.push(adClip(id,i))); }
 function adPlayVideo(id){
   const ad=ADS[id], run={id,t:[],audio:null,music:null,video:null}; AD=run;
   const L=$('#adLayer'), st=$('#adStage'); L.classList.remove('hidden');
   st.innerHTML=BUMP_IN; SFX.whoosh();
-  try{ const a=adClip('bumper',0); run.audio=a; a.play().catch(()=>{}); }catch(e){}
+  run.audio=playBump(0);
   run.t.push(setTimeout(()=>{
     if(AD!==run) return;
-    st.innerHTML=`<video class="adVid" src="${ad.video}?${AD_VER}" playsinline preload="auto"></video>`;
-    const v=st.querySelector('video'); run.video=v;
+    const v=adVideoEl(); run.video=v; v.pause(); v.ontimeupdate=null; v.onended=null;
+    v.muted=false; v.src=`${ad.video}?${AD_VER}`; st.innerHTML=''; st.appendChild(v);
     v.onended=()=>{ if(AD===run) adStop(false); };
-    if(ad.spin){ let done=false; v.addEventListener('timeupdate',()=>{ if(!done && AD===run && v.currentTime>=ad.spin[0]){ done=true; oracleSpin(run,st,Math.max(1.5,ad.spin[1]-v.currentTime)); } }); }
-    v.play().catch(()=>{ v.muted=true; v.play().catch(()=>{}); });
+    if(ad.spin){ let done=false; v.ontimeupdate=()=>{ if(!done && AD===run && v.currentTime>=ad.spin[0]){ done=true; oracleSpin(run,st,Math.max(1.5,ad.spin[1]-v.currentTime)); } }; }
+    const p=v.play(); p&&p.catch(()=>{ if(AD!==run) return; v.muted=true; v.play().catch(()=>{}); soundBtn(run,v); });
     run.t.push(setTimeout(()=>{ if(AD===run) adStop(false); },(ad.vdur+3)*1000));
   },(sdur(AD_DUR.bumper[0])+AD_GAP)*1000));
 }
@@ -2137,9 +2180,10 @@ function adPlay(id){
 function adStop(silent){
   if(!AD) return; const run=AD; AD=null;
   run.t.forEach(clearTimeout); try{ run.audio&&run.audio.pause(); run.video&&run.video.pause(); }catch(e){} run.music&&run.music.stop();
-  $('#adLayer').classList.add('hidden'); $('#adStage').innerHTML='';
+  if(run.video){ run.video.ontimeupdate=null; run.video.onended=null; }
+  $('#adLayer').classList.add('hidden'); $('#adStage').innerHTML=''; const sb=$('#adLayer .adSnd'); sb&&sb.remove();
   if(!silent){ cine({top:'Crivello Feud!',big:"WE'RE BACK!",ms:3000}); SFX.applause(2.6);
-    try{ const a=adClip('bumper',1); a.play().catch(()=>{}); }catch(e){} }
+    playBump(1); }
 }
 function adMusic(kind){
   const c=ac(); if(!c) return null; const g=c.createGain(); g.gain.value=kind==='mystic'?.5:.38; g.connect(c.destination);
