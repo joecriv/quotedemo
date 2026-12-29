@@ -294,6 +294,16 @@ body.tv{background:#000}
 .lite .bulb,.lite .tile .f::after,.lite .bteam.ctrl,.lite .sweep::after,.lite .cine .cbg::after{animation:none}
 @media (prefers-reduced-motion:reduce){.beam,.rays,.bulb,.tile .f::after,.cine .cbg::after{animation:none}}
 /* ================= COMMERCIALS ================= */
+#adPick{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#adPick .adbox{width:min(520px,100%);background:#17123a;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+@media(min-width:700px){#adPick{align-items:center}#adPick .adbox{border-radius:18px}}
+#adPick .adhd{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:18px;color:#fff;margin-bottom:12px}
+#adPick .adx{background:none;border:0;color:#fff;font-size:20px;padding:4px 8px}
+#adPick .adopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:10px;border-radius:14px;border:2px solid #ffc83d;background:#241c5a;color:#fff}
+#adPick .adopt.done{border-color:#3a3370;opacity:.75}
+#adPick .adopt .ic{font-size:30px}#adPick .adopt .tx{flex:1;display:flex;flex-direction:column;gap:3px}#adPick .adopt small{color:#bdb6ff}
+#adPick .adopt.done small{color:#2bd97c}#adPick .adopt .go{font-size:20px;color:#ffc83d}
+#adPick .adnote{font-size:13px;color:#a9a3d9;text-align:center}
 #adLayer{position:absolute;inset:0;z-index:20;background:#000;overflow:hidden}
 #adLayer .adTag{position:absolute;right:calc(1.5*var(--u));bottom:calc(1.5*var(--v));font:calc(1*var(--u)) system-ui;color:rgba(255,255,255,.45);letter-spacing:calc(.2*var(--u))}
 #adStage{position:absolute;inset:0}
@@ -1290,7 +1300,7 @@ const MLABELS=['Game 1','Game 2','Game 3 · Winners game','Game 4 · Losers game
 const MSHORT=['Game 1','Game 2','Game 3','Game 4','Finale'];
 const MSRC=[[null,null],[null,null],['Winner of Game 1','Winner of Game 2'],['Loser of Game 1','Loser of Game 2'],['Winner of Game 3','Winner of Game 4']];
 function newTournament(names,target,fmTarget,mults){
-  S={ teams:[], target, fmTarget, mults, roundNo:1, used:[], showQ:true, view:'bracket', round:null, winner:null, fm:null, lite:S&&S.lite,
+  S={ teams:[], target, fmTarget, mults, roundNo:1, used:[], showQ:true, view:'bracket', round:null, winner:null, fm:null, lite:S&&S.lite, adPlayed:S&&S.adPlayed,
       tour:{names, cur:0, matches:MLABELS.map(label=>({label,a:null,b:null,win:null,sc:null}))} };
   const M=S.tour.matches; M[0].a=0; M[0].b=1; M[1].a=2; M[1].b=3;
   startMatch(0); save(); render(); push({k:'bracket'});
@@ -1314,7 +1324,7 @@ function nextMatch(){
 }
 function newGame(t1,t2,target,fmTarget,mults){
   S={ teams:[{name:t1,score:0},{name:t2,score:0}], target, fmTarget, mults, roundNo:1, used:[], showQ:true,
-      view:'title', round:null, winner:null, fm:null, tour:null, lite:S&&S.lite };
+      view:'title', round:null, winner:null, fm:null, tour:null, lite:S&&S.lite, adPlayed:S&&S.adPlayed };
   S.round=blankRound(pickQuestion());
   save(); render(); push({k:'intro'});
 }
@@ -1352,7 +1362,15 @@ function save(){ try{ localStorage.setItem(CH+':state',JSON.stringify(S)); local
 /* ---------- commercial breaks (host side) ---------- */
 function adOn(){ return S&&S.ad&&Date.now()<S.ad.ends; }
 function adBreak(){
-  const ids=Object.keys(ADS); const id=ids[(S.adNext||0)%ids.length]; S.adNext=(S.adNext||0)+1;
+  const pl=S.adPlayed||{}; let m=$('#adPick');
+  if(!m){ m=document.createElement('div'); m.id='adPick'; document.body.appendChild(m);
+    m.onclick=e=>{ const b=e.target.closest('[data-ad]'); if(b){ m.remove(); adPlayId(b.dataset.ad); } else if(e.target===m||e.target.closest('.adx')) m.remove(); }; }
+  m.innerHTML=`<div class="adbox"><div class="adhd">📺 Pick a commercial<button class="adx">✕</button></div>
+    ${Object.entries(ADS).map(([id,a])=>`<button class="adopt ${pl[id]?'done':''}" data-ad="${id}"><span class="ic">${a.icon}</span><span class="tx"><b>${esc(a.title)}</b><small>${Math.round(adLength(id))} sec${pl[id]?` · ✓ Played${pl[id]>1?' ×'+pl[id]:''}`:' · Not played yet'}</small></span><span class="go">▶</span></button>`).join('')}
+    <div class="adnote">Plays on the TV with “We'll be right back!” before and “We're back!” after.</div></div>`;
+}
+function adPlayId(id){
+  S.adPlayed=S.adPlayed||{}; S.adPlayed[id]=(S.adPlayed[id]||0)+1;
   S.ad={id,ends:Date.now()+adLength(id)*1000}; save(); render(); push({k:'ad',id});
 }
 function adEnd(){ S.ad=null; save(); render(); push({k:'adstop'}); }
@@ -1991,7 +2009,7 @@ const AD_GAP=.35;
 const hearts=(n,em='❤️')=>Array.from({length:n},(_,i)=>`<span class="heart" style="left:${8+Math.random()*84}%;bottom:calc(-5*var(--v));animation-delay:${(i*.25).toFixed(2)}s">${em}</span>`).join('');
 const steam=()=>[30,50,70].map((l,i)=>`<i class="steam" style="left:${l}%;animation-delay:${i*.4}s"></i>`).join('');
 const ADS={
-  arancini:{music:'upbeat',scenes:[
+  arancini:{title:"Nonna Angela's Arancini",icon:'🍙',music:'upbeat',scenes:[
     `<div class="adsc ar-gray"><div class="h wob">Are you tired…</div><div class="h" style="margin-top:calc(3*var(--v));animation:fadeUp .6s 1.2s both">…of being HUNGRY?</div><div style="font-size:calc(9*var(--u));margin-top:calc(3*var(--v));animation:fadeUp .6s 1.6s both">😩🍽️</div></div>`,
     `<div class="adsc ar-bg"><div class="raysBg"></div><div class="m pop" style="position:relative">Introducing…</div><div class="ball spinIn" style="margin:calc(3*var(--v)) 0;animation-delay:.6s">${steam()}</div><div class="h pop" style="position:relative;animation-delay:1.3s;font-size:calc(5.5*var(--u))">NONNA ANGELA'S<br><span style="color:#ffe600;font-size:calc(8*var(--u))">FAMOUS ARANCINI!</span></div></div>`,
     `<div class="adsc ar-bg"><div class="ball bob" style="width:calc(18*var(--u));height:calc(18*var(--u));margin-bottom:calc(5*var(--v))">${steam()}</div><div class="words"><span class="w pop">Crispy.</span><span class="w pop" style="animation-delay:.7s">Golden.</span></div><div class="w pop" style="font:calc(5*var(--u)) var(--show);color:#ffe600;margin-top:calc(2*var(--v));animation-delay:1.4s;text-shadow:0 calc(.3*var(--u)) 0 #8a2b00">…and stuffed with ❤️</div>${hearts(8)}</div>`,
@@ -2001,7 +2019,7 @@ const ADS={
     `<div class="adsc"><div class="flag"><i></i><i></i><i></i></div><div class="mangia pop" style="animation-delay:.25s">MANGIA!<br>MANGIA!</div></div>`,
     `<div class="adsc ar-bg"><div class="raysBg"></div><div class="logoCard pop"><div class="t1">NONNA ANGELA'S</div><div class="t2">ARANCINI</div><div class="t1" style="margin-top:calc(1*var(--v));color:#2a1050;letter-spacing:calc(.1*var(--u));font-size:calc(2*var(--u))">Available wherever Nonna is.</div></div><div class="price pop" style="animation-delay:1s">PRICE:<br>ONE BIG HUG</div><div class="ball bob" style="position:absolute;left:calc(7*var(--u));bottom:calc(8*var(--v));width:calc(12*var(--u));height:calc(12*var(--u))"></div></div>`,
   ]},
-  oracle:{music:'mystic',scenes:[
+  oracle:{title:'Zia Marisa · The Oracle',icon:'🔮',music:'mystic',scenes:[
     `<div class="adsc or-bg"><div class="stars"></div><div class="fog"></div><div class="orb pop" style="width:calc(20*var(--u));height:calc(20*var(--u))"></div><div class="mys" style="margin-top:calc(4*var(--v));animation:fadeUp .8s .8s both">Do you want to know…<br><span style="color:#fff">your FUTURE?</span></div></div>`,
     `<div class="adsc or-bg"><div class="stars"></div><div class="fog"></div><div style="font-size:calc(8*var(--u))" class="pop">🔮</div><div class="mys pop" style="font-size:calc(4*var(--u));animation-delay:.4s">Call</div><div class="mys pop" style="font-size:calc(10*var(--u));color:#fff;animation-delay:.7s">ZIA MARISA</div><div class="mys pop" style="font-size:calc(4.5*var(--u));letter-spacing:calc(1*var(--u));animation-delay:1.4s">✦ THE ORACLE ✦</div></div>`,
     `<div class="adsc or-bg"><div class="stars"></div><div class="fog"></div><div class="orb"><div class="in">🍪</div></div><div class="orbBase"></div><div class="mys" style="font-size:calc(4.5*var(--u));margin-top:calc(3*var(--v));animation:fadeUp .6s .5s both">She knows who ate the last cookie.</div></div>`,
