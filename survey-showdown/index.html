@@ -296,6 +296,8 @@ body.tv{background:#000}
 /* ================= COMMERCIALS ================= */
 #adPick{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 #adPick .adbox{width:min(520px,100%);background:#17123a;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+#adPick .adbox{max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#adPick .adhd{position:sticky;top:-16px;background:#17123a;padding:6px 0;z-index:1}
 @media(min-width:700px){#adPick{align-items:center}#adPick .adbox{border-radius:18px}}
 #adPick .adhd{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:18px;color:#fff;margin-bottom:12px}
 #adPick .adx{background:none;border:0;color:#fff;font-size:20px;padding:4px 8px}
@@ -2072,7 +2074,7 @@ const AD_GAP=.35;
 const hearts=(n,em='❤️')=>Array.from({length:n},(_,i)=>`<span class="heart" style="left:${8+Math.random()*84}%;bottom:calc(-5*var(--v));animation-delay:${(i*.25).toFixed(2)}s">${em}</span>`).join('');
 const steam=()=>[30,50,70].map((l,i)=>`<i class="steam" style="left:${l}%;animation-delay:${i*.4}s"></i>`).join('');
 const ADS={
-  arancini_video:{title:"Nonna Angela's Arancini · REAL VIDEO",icon:'🎬',video:'ads/arancini-video.mp4',vdur:31.75},
+  arancini_video:{title:"Nonna Angela's Arancini · REAL VIDEO",icon:'🎬',video:'ads/arancini-video.mp4',vdur:41.79},
   arancini:{title:"Nonna Angela's Arancini (cartoon)",icon:'🍙',music:'upbeat',scenes:[
     `<div class="adsc ar-gray"><div class="h wob">Are you tired…</div><div class="h" style="margin-top:calc(3*var(--v));animation:fadeUp .6s 1.2s both">…of being HUNGRY?</div><div style="font-size:calc(9*var(--u));margin-top:calc(3*var(--v));animation:fadeUp .6s 1.6s both">😩🍽️</div></div>`,
     `<div class="adsc ar-bg"><div class="raysBg"></div><div class="m pop" style="position:relative">Introducing…</div><div class="ball spinIn" style="margin:calc(3*var(--v)) 0;animation-delay:.6s">${steam()}</div><div class="h pop" style="position:relative;animation-delay:1.3s;font-size:calc(5.5*var(--u))">NONNA ANGELA'S<br><span style="color:#ffe600;font-size:calc(8*var(--u))">FAMOUS ARANCINI!</span></div></div>`,
@@ -2129,7 +2131,7 @@ const ADS={
 function adLength(id){ if(ADS[id]&&ADS[id].video) return sdur(AD_DUR.bumper[0])+AD_GAP+ADS[id].vdur+.6+sdur(AD_DUR.bumper[1])+AD_GAP; return [...AD_DUR.bumper.map(d=>sdur(d)+AD_GAP),...AD_DUR[id].map(d=>sdur(d)+AD_GAP)].reduce((a,b)=>a+b,0)+.6; }
 const BUMP_IN=`<div class="adsc bump"><div class="raysBg"></div><div class="logoPlate" style="animation-duration:.8s"><div class="lg1">CRIVELLO</div><div class="lg2" style="font-size:calc(9*var(--u))">FEUD!</div></div><div class="m pop" style="margin-top:calc(4*var(--v));animation-delay:.8s;position:relative">We'll be right back!</div></div>`;
 let AD=null;
-const AD_VER='v2';
+const AD_VER='v3';
 function adClip(id,i){ const a=new Audio(`ads/${id}-${i+1}.mp3?${AD_VER}`); a.preload='auto'; return a; }
 function adPreload(){ if(window._adPre) return; window._adPre=[]; Object.values(ADS).forEach(a=>{ if(a.video){ const v=document.createElement('video'); v.preload='auto'; v.src=a.video+'?'+AD_VER; v.muted=true; window._adPre.push(v); } }); for(const id of Object.keys(AD_DUR)) AD_DUR[id].forEach((_,i)=>window._adPre.push(adClip(id,i))); }
 function adPlayVideo(id){
