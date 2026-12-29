@@ -308,6 +308,7 @@ body.tv{background:#000}
 #adLayer{position:absolute;inset:0;z-index:30;background:#000;overflow:hidden}
 #adLayer .adTag{position:absolute;right:calc(1.5*var(--u));bottom:calc(1.5*var(--v));font:calc(1*var(--u)) system-ui;color:rgba(255,255,255,.45);letter-spacing:calc(.2*var(--u))}
 #adStage{position:absolute;inset:0}
+.adVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .adsc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;animation:scIn .45s ease-out both}
 @keyframes scIn{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
 .adsc .h{font:calc(7*var(--u))/1 var(--show);color:#fff;text-shadow:0 calc(.4*var(--u)) 0 rgba(0,0,0,.35)}
@@ -2065,7 +2066,8 @@ const AD_GAP=.35;
 const hearts=(n,em='❤️')=>Array.from({length:n},(_,i)=>`<span class="heart" style="left:${8+Math.random()*84}%;bottom:calc(-5*var(--v));animation-delay:${(i*.25).toFixed(2)}s">${em}</span>`).join('');
 const steam=()=>[30,50,70].map((l,i)=>`<i class="steam" style="left:${l}%;animation-delay:${i*.4}s"></i>`).join('');
 const ADS={
-  arancini:{title:"Nonna Angela's Arancini",icon:'🍙',music:'upbeat',scenes:[
+  arancini_video:{title:"Nonna Angela's Arancini · REAL VIDEO",icon:'🎬',video:'ads/arancini-video.mp4',vdur:31.75},
+  arancini:{title:"Nonna Angela's Arancini (cartoon)",icon:'🍙',music:'upbeat',scenes:[
     `<div class="adsc ar-gray"><div class="h wob">Are you tired…</div><div class="h" style="margin-top:calc(3*var(--v));animation:fadeUp .6s 1.2s both">…of being HUNGRY?</div><div style="font-size:calc(9*var(--u));margin-top:calc(3*var(--v));animation:fadeUp .6s 1.6s both">😩🍽️</div></div>`,
     `<div class="adsc ar-bg"><div class="raysBg"></div><div class="m pop" style="position:relative">Introducing…</div><div class="ball spinIn" style="margin:calc(3*var(--v)) 0;animation-delay:.6s">${steam()}</div><div class="h pop" style="position:relative;animation-delay:1.3s;font-size:calc(5.5*var(--u))">NONNA ANGELA'S<br><span style="color:#ffe600;font-size:calc(8*var(--u))">FAMOUS ARANCINI!</span></div></div>`,
     `<div class="adsc ar-bg"><div class="ball bob" style="width:calc(18*var(--u));height:calc(18*var(--u));margin-bottom:calc(5*var(--v))">${steam()}</div><div class="words"><span class="w pop">Crispy.</span><span class="w pop" style="animation-delay:.7s">Golden.</span></div><div class="w pop" style="font:calc(5*var(--u)) var(--show);color:#ffe600;margin-top:calc(2*var(--v));animation-delay:1.4s;text-shadow:0 calc(.3*var(--u)) 0 #8a2b00">…and stuffed with ❤️</div>${hearts(8)}</div>`,
@@ -2114,13 +2116,28 @@ const ADS={
     `<div class="adsc th-bg"><div class="embers"></div><div class="torch l"></div><div class="torch r"></div><div class="thTitle" style="animation:thIn 2s both;font-size:calc(8.5*var(--u))">THE CRIVELLO<br>THRONE</div><div class="thSmall" style="animation:fadeUp 1s 2s both">New episode · Every Sunday dinner</div></div>`,
   ]},
 };
-function adLength(id){ return [...AD_DUR.bumper.map(d=>sdur(d)+AD_GAP),...AD_DUR[id].map(d=>sdur(d)+AD_GAP)].reduce((a,b)=>a+b,0)+.6; }
+function adLength(id){ if(ADS[id]&&ADS[id].video) return sdur(AD_DUR.bumper[0])+AD_GAP+ADS[id].vdur+.6+sdur(AD_DUR.bumper[1])+AD_GAP; return [...AD_DUR.bumper.map(d=>sdur(d)+AD_GAP),...AD_DUR[id].map(d=>sdur(d)+AD_GAP)].reduce((a,b)=>a+b,0)+.6; }
 const BUMP_IN=`<div class="adsc bump"><div class="raysBg"></div><div class="logoPlate" style="animation-duration:.8s"><div class="lg1">CRIVELLO</div><div class="lg2" style="font-size:calc(9*var(--u))">FEUD!</div></div><div class="m pop" style="margin-top:calc(4*var(--v));animation-delay:.8s;position:relative">We'll be right back!</div></div>`;
 let AD=null;
 function adClip(id,i){ const a=new Audio(`ads/${id}-${i+1}.mp3`); a.preload='auto'; return a; }
-function adPreload(){ if(window._adPre) return; window._adPre=[]; for(const id of Object.keys(AD_DUR)) AD_DUR[id].forEach((_,i)=>window._adPre.push(adClip(id,i))); }
+function adPreload(){ if(window._adPre) return; window._adPre=[]; Object.values(ADS).forEach(a=>{ if(a.video){ const v=document.createElement('video'); v.preload='auto'; v.src=a.video; v.muted=true; window._adPre.push(v); } }); for(const id of Object.keys(AD_DUR)) AD_DUR[id].forEach((_,i)=>window._adPre.push(adClip(id,i))); }
+function adPlayVideo(id){
+  const ad=ADS[id], run={id,t:[],audio:null,music:null,video:null}; AD=run;
+  const L=$('#adLayer'), st=$('#adStage'); L.classList.remove('hidden');
+  st.innerHTML=BUMP_IN; SFX.whoosh();
+  try{ const a=adClip('bumper',0); run.audio=a; a.play().catch(()=>{}); }catch(e){}
+  run.t.push(setTimeout(()=>{
+    if(AD!==run) return;
+    st.innerHTML=`<video class="adVid" src="${ad.video}" playsinline preload="auto"></video>`;
+    const v=st.querySelector('video'); run.video=v;
+    v.onended=()=>{ if(AD===run) adStop(false); };
+    v.play().catch(()=>{ v.muted=true; v.play().catch(()=>{}); });
+    run.t.push(setTimeout(()=>{ if(AD===run) adStop(false); },(ad.vdur+3)*1000));
+  },(sdur(AD_DUR.bumper[0])+AD_GAP)*1000));
+}
 function adPlay(id){
   if(!ADS[id]) return; adStop(true);
+  if(ADS[id].video) return adPlayVideo(id);
   const run={id,t:[],audio:null,music:null}; AD=run;
   const seq=[{html:BUMP_IN,clip:['bumper',0],dur:AD_DUR.bumper[0]}].concat(ADS[id].scenes.map((h,i)=>({html:h,clip:[id,i],dur:AD_DUR[id][i]})));
   const L=$('#adLayer'), st=$('#adStage'); L.classList.remove('hidden');
@@ -2138,7 +2155,7 @@ function adPlay(id){
 }
 function adStop(silent){
   if(!AD) return; const run=AD; AD=null;
-  run.t.forEach(clearTimeout); try{ run.audio&&run.audio.pause(); }catch(e){} run.music&&run.music.stop();
+  run.t.forEach(clearTimeout); try{ run.audio&&run.audio.pause(); run.video&&run.video.pause(); }catch(e){} run.music&&run.music.stop();
   $('#adLayer').classList.add('hidden'); $('#adStage').innerHTML='';
   if(!silent){ cine({top:'Crivello Feud!',big:"WE'RE BACK!",ms:3000}); SFX.applause(2.6);
     try{ const a=adClip('bumper',1); a.play().catch(()=>{}); }catch(e){} }
