@@ -603,7 +603,7 @@ body.tv{background:#000}
         <h3>New game</h3>
         <div class="setup-grid">
           <label style="grid-column:1/-1">Game type
-            <select id="sMode"><option value="single">One game — 2 families</option><option value="tour">Tournament — 4 teams, 5 games</option></select>
+            <select id="sMode"><option value="single">One game — 2 families</option><option value="tour">Tournament — 4 teams, 3 games</option></select>
           </label>
           <label>Team 1 name<input id="sT1" value="The Smiths"></label>
           <label>Team 2 name<input id="sT2" value="The Joneses"></label>
@@ -616,7 +616,7 @@ body.tv{background:#000}
             <select id="sSource"><option value="both">Family &amp; my questions first, then built-in</option><option value="mine">Only family &amp; my questions</option><option value="builtin">Only built-in (skip family)</option></select>
           </label>
         </div>
-        <p class="small t34">Tournament: Game 1 = Team 1 vs 2 · Game 2 = Team 3 vs 4 · Game 3 = the two winners · Game 4 = the two losers · Game 5 FINALE = winners of Games 3 and 4. Every game ends with the winner's own Lightning Round (bonus prize — doesn't affect the bracket). Tip: 150 points to win keeps each game shorter.</p>
+        <p class="small t34">Tournament: Game 1 = Team 1 vs 2 · Game 2 = Team 3 vs 4 · Game 3 FINAL = the two winners. Lose once and you're out. Every game ends with the winner's own Lightning Round (bonus prize — doesn't affect the bracket). Tip: 150 points to win keeps each game shorter.</p>
         <p class="small">Multipliers: round 1 = ×1, round 2 = ×1, round 3 = ×2 (double), round 4+ = ×3 (triple). The last number repeats for every later round.</p>
         <label class="chk" style="margin:8px 0"><input type="checkbox" id="sAutoStrike"> Auto-strike when a typed answer isn't on the board</label>
         <label class="chk" style="margin:8px 0"><input type="checkbox" id="sHostSound"> Also play sounds on this (host) screen</label>
@@ -1462,9 +1462,10 @@ function pools(){
 }
 const blankFo=()=>({turn:null,ans:[null,null],winner:null,retry:0});
 function blankRound(q){ return {q, revealed:q.answers.map(()=>false), strikes:0, bank:0, control:null, phase:'intro', fo:blankFo(), awardedTo:null, awardAmt:0}; }
-const MLABELS=['Game 1','Game 2','Game 3 · Winners game','Game 4 · Losers game','Game 5 · FINALE'];
-const MSHORT=['Game 1','Game 2','Game 3','Game 4','Finale'];
-const MSRC=[[null,null],[null,null],['Winner of Game 1','Winner of Game 2'],['Loser of Game 1','Loser of Game 2'],['Winner of Game 3','Winner of Game 4']];
+const MLABELS=['Game 1','Game 2','Game 3 · FINAL'];
+const MSHORT=['Game 1','Game 2','Final'];
+const lastM=T=>T.matches.length-1;
+const MSRC=[[null,null],[null,null],['Winner of Game 1','Winner of Game 2']];
 function newTournament(names,target,fmTarget,mults){
   S={ teams:[], target, fmTarget, mults, roundNo:1, used:[], showQ:true, view:'bracket', round:null, winner:null, fm:null, lite:S&&S.lite, adPlayed:S&&S.adPlayed, fmUsed:(S&&S.fmUsed)||[],
       tour:{names, cur:0, matches:MLABELS.map(label=>({label,a:null,b:null,win:null,sc:null}))} };
@@ -1481,11 +1482,10 @@ function recordWin(){
   if(!S.tour||S.winner==null) return;
   const M=S.tour.matches, m=M[S.tour.cur];
   m.win=S.winner===0?m.a:m.b; m.sc=[S.teams[0].score,S.teams[1].score];
-  if(M[0].win!=null&&M[1].win!=null){ M[2].a=M[0].win; M[2].b=M[1].win; M[3].a=loserOf(M[0]); M[3].b=loserOf(M[1]); }
-  if(M[2].win!=null&&M[3].win!=null){ M[4].a=M[2].win; M[4].b=M[3].win; }
+  if(M[0].win!=null&&M[1].win!=null){ M[2].a=M[0].win; M[2].b=M[1].win; }
 }
 function nextMatch(){
-  if(!S.tour||S.tour.cur>=4) return;
+  if(!S.tour||S.tour.cur>=lastM(S.tour)) return;
   snap(); startMatch(S.tour.cur+1); $('#tabs [data-tab=game]').click(); commit({k:'bracket'});
 }
 function newGame(t1,t2,target,fmTarget,mults){
@@ -1516,7 +1516,7 @@ function pickQuestion(exceptId){
     S.used.push(q.id); return JSON.parse(JSON.stringify(q));
   }
   if(mine.length && other.length && SETTINGS.source!=='builtin'){
-    const expected=S.tour?18:5, slotsLeft=Math.max(1,expected-S.qCount);
+    const expected=S.tour?11:5, slotsLeft=Math.max(1,expected-S.qCount);
     avail = Math.random() < mine.length/slotsLeft ? mine : other;
   }
   S.qCount++;
@@ -1655,7 +1655,7 @@ function hostStep(){
   const tour=S.tour, cur=tour?tour.cur:0;
   if(tour && (S.view==='title'||S.view==='bracket') && r.phase==='intro' && !r.revealed.some(Boolean) && S.roundNo===1){
     o.head=`Next up: ${MLABELS[cur]}`;
-    o.text=`${n(0)} vs ${n(1)}. First to <b>${S.target}</b> wins this game, then the winner plays their own Lightning Round. The bracket is showing on the TV.`+(cur===4?' <b>This is the FINALE — the winner is the tournament champion!</b>':'');
+    o.text=`${n(0)} vs ${n(1)}. First to <b>${S.target}</b> wins this game, then the winner plays their own Lightning Round. The bracket is showing on the TV.`+(cur===lastM(tour)?' <b>This is the FINAL — the winner is the tournament champion!</b>':'');
     o.btns=BT('startRound',`▶ Start ${MSHORT[cur]}`,'primary'); return o;
   }
   if(S.view==='title' && r.phase==='intro' && !r.revealed.some(Boolean)){
@@ -1709,11 +1709,9 @@ function hostStep(){
   o.head=`${esc(T[r.awardedTo].name)} get ${r.awardAmt} points!`;
   if(S.winner!=null && tour){
     const w=n(S.winner), l=n(1-S.winner);
-    const where=[`${w} go to the <b>Winners game</b>. ${l} go to the <b>Losers game</b>.`,`${w} go to the <b>Winners game</b>. ${l} go to the <b>Losers game</b>.`,
-      `${w} go to the <b>FINALE</b>! ${l} are done for the night.`,`${w} get a second chance in the <b>FINALE</b>! ${l} are done for the night.`,
-      `🏆 ${w} are the <b>TOURNAMENT CHAMPIONS</b>!`][cur];
+    const where=cur>=lastM(S.tour)?`🏆 ${w} are the <b>TOURNAMENT CHAMPIONS</b>!`:`${w} move on to the <b>FINAL</b>! ${l} are out of the tournament.`;
     o.text=`🏆 ${w} win ${MSHORT[cur]}! ${where} Now pick two players from ${w} for their <b>Lightning Round</b> (bonus prize).`;
-    o.btns=BT('toFM',`⚡ ${esc(T[S.winner].name)}'s Lightning Round`,'primary')+BT('adbreak','📺 Commercial break')+(cur<4?BT('nextMatch',`Skip it → ${MSHORT[cur+1]}`):BT('showBracket','Show final bracket on TV'));
+    o.btns=BT('toFM',`⚡ ${esc(T[S.winner].name)}'s Lightning Round`,'primary')+BT('adbreak','📺 Commercial break')+(cur<lastM(S.tour)?BT('nextMatch',`Skip it → ${MSHORT[cur+1]}`):BT('showBracket','Show final bracket on TV'));
   } else if(S.winner!=null){
     o.text=`🏆 ${n(S.winner)} reached ${S.target} and <b>WIN THE GAME</b>! Now pick two of their players for the <b>Lightning Round</b> to try for the big prize.`;
     o.btns=BT('toFM','⚡ Start the Lightning Round','primary')+BT('newgame','Start a new game');
@@ -1844,8 +1842,8 @@ function fmStepRender(){
   else if(f.stage==='p2rev'){ h="Show Player 2's answers on TV"; t=`They have ${fmTotal()} so far and need ${tgt}. Moment of truth…`; b=FB('rev','▶ Reveal Player 2\'s answers','primary'); }
   else if(f.stage==='done'){ const tot=fmTotal(); h=tot>=tgt?`🎉 ${esc(T[f.team].name)} WIN with ${tot} points!`:`So close — ${tot} points`; t=tot>=tgt?'They beat the goal and win the big prize. Great game!':`They needed ${tgt}. Great game anyway!`;
     const tr=S.tour;
-    if(tr && tr.cur<4){ const nm=tr.matches[tr.cur+1]; const nn=i=>nm[i]!=null?esc(tr.names[nm[i]]):'?'; b=FB('nextMatch',`▶ Next: ${MSHORT[tr.cur+1]} — ${nn('a')} vs ${nn('b')}`,'primary'); t+=' The bracket shows on the TV next.'; }
-    else if(tr){ t+=` <b>${esc(tr.names[tr.matches[4].win])}</b> are the tournament champions! 🏆`; b=FB('showBracket','🏆 Show final bracket on TV','primary')+FB('newgame','Start a new tournament'); }
+    if(tr && tr.cur<lastM(tr)){ const nm=tr.matches[tr.cur+1]; const nn=i=>nm[i]!=null?esc(tr.names[nm[i]]):'?'; b=FB('nextMatch',`▶ Next: ${MSHORT[tr.cur+1]} — ${nn('a')} vs ${nn('b')}`,'primary'); t+=' The bracket shows on the TV next.'; }
+    else if(tr){ t+=` <b>${esc(tr.names[tr.matches[lastM(tr)].win])}</b> are the tournament champions! 🏆`; b=FB('showBracket','🏆 Show final bracket on TV','primary')+FB('newgame','Start a new tournament'); }
     else b=FB('newgame','Start a new game','primary')+FB('again','Play another Lightning Round'); }
   $('#fmHead').innerHTML=h; $('#fmText').innerHTML=t; $('#fmBtns').innerHTML=b;
 }
@@ -2088,12 +2086,12 @@ function bracketHTML(){
       const cls=m.win==null?'':(m.win===t?'win':'lose');
       return `<div class="mrow ${cls}"><span>${esc(T.names[t])}</span><span>${m.sc?m.sc[j]:''}</span></div>`; }).join('');
     return `<div class="mbox ${i===T.cur&&m.win==null?'cur':''}"><div class="ml">${esc(m.label)}</div>${rows}</div>`; };
-  const champ=M[4].win!=null?esc(T.names[M[4].win]):'?';
+  const L=M.length-1, champ=M[L].win!=null?esc(T.names[M[L].win]):'?';
   return `<div class="bwrap"><div class="lg1" style="font-size:calc(2.4*var(--u))">CRIVELLO FEUD!</div><div class="btitle" style="font-size:calc(4.5*var(--u))">Family Tournament</div>
     <div class="brk">
       <div class="bcol"><h4>Opening games</h4>${box(0)}${box(1)}</div>
-      <div class="bcol"><h4>Second games</h4>${box(2)}${box(3)}</div>
-      <div class="bcol"><h4>Finale</h4>${box(4)}<div class="champ"><div class="cl">CHAMPIONS</div><div class="cn">${champ}</div></div></div>
+      <div class="bcol"><h4>The Final</h4>${box(L)}</div>
+      <div class="bcol"><h4>Champions</h4><div class="champ"><div class="cl">CHAMPIONS</div><div class="cn">${champ}</div></div></div>
     </div></div>`;
 }
 function renderLightning(prev,key){
@@ -2153,7 +2151,7 @@ function playFx(fx){
     case 'intro': BLAYOUT=''; renderBoard(null); setTimeout(SFX.jingle,350); break;
     case 'ad': if(IS_BOARD) adPlay(fx.id); break;
     case 'adstop': if(IS_BOARD) adStop(false); break;
-    case 'champ': clearTimeout(bannerTimer); $('#banner').classList.remove('show'); if(B.tour&&B.tour.matches[4].win!=null){ SFX.jingle(); SFX.applause(3.4); confetti(7000); fireworks(8000); } break;
+    case 'champ': clearTimeout(bannerTimer); $('#banner').classList.remove('show'); if(B.tour&&B.tour.matches[B.tour.matches.length-1].win!=null){ SFX.jingle(); SFX.applause(3.4); confetti(7000); fireworks(8000); } break;
     case 'newround': { const m=B.mults[Math.min(B.roundNo-1,B.mults.length-1)]||1; cine({top:B.tour?esc(MLABELS[B.tour.cur]):'Crivello Feud!',big:`ROUND ${B.roundNo}`,sub:m>1?`${m===2?'Double':m===3?'Triple':'×'+m} points!`:'',theme:m>1?'red':'gold',ms:2600}); break; }
     case 'fmstart': window._fmWon=false; cine({theme:'bolt',cls:'two',big:'LIGHTNING<br>ROUND',sub:`${esc(B.teams[B.fm.team].name)} · goal ${B.fmTarget}`,ms:3200}); break;
     case 'fmtext': { const el=$(`#lr${fx.p}_${fx.i}`); if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } SFX.reveal(); break; }
