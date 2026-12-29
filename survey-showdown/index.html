@@ -1013,6 +1013,271 @@ Swim = 7
 Take selfies | selfie | pictures = 5
 `;
 
+// Harder regular-round questions: no single obvious answer, ~70% of answers score (vs ~96%).
+const BUILTIN_MAIN_HARD = `
+Name something people pretend to like.
+Their job | job | work = 20
+A gift | gifts | presents = 16
+Their in-laws | in-laws | mother in law = 12
+Exercise | the gym | working out = 8
+A haircut | hair = 6
+Vegetables | salad | healthy food = 5
+Their boss | boss = 4
+
+Name a reason someone might get kicked out of a restaurant.
+Being drunk | drunk = 22
+Fighting | fight = 15
+Being too loud | loud | yelling = 12
+Not paying | can't pay | dine and dash = 10
+Being rude | rude = 6
+No shoes | no shirt = 4
+Smoking = 3
+
+Name something people do to look busy at work.
+Type | typing = 20
+Carry papers | papers | folders = 14
+Talk on the phone | phone call | fake call = 11
+Walk around fast | walk around | pace = 9
+Stare at the computer | computer | screen = 7
+Take notes | write = 5
+Sigh = 3
+
+Name something you'd hate to hear your pilot say.
+Uh oh | oops = 24
+We're going down | crash | crashing = 18
+I've never done this before | first time = 11
+We're out of gas | no fuel | gas = 8
+Where are we | we're lost | lost = 6
+Brace for impact | brace = 4
+Is that a mountain = 3
+
+Name something people splurge on.
+Shoes = 18
+Vacation | travel | trip = 16
+Clothes | clothing = 12
+A car | cars = 9
+Jewelry = 7
+Restaurants | eating out | dinner = 6
+Electronics | phone | tv = 4
+
+Name something people do when they can't find their car in a parking lot.
+Press the alarm | panic button | beep | key fob | remote = 26
+Walk around | walk = 18
+Panic | freak out = 10
+Call someone | phone = 6
+Think it was stolen | call police = 5
+Swear | curse = 4
+
+Name something you'd find in Nonno's garage.
+Tools | tool = 22
+Wine | homemade wine | wine barrels = 16
+Tomatoes | tomato sauce | jars = 12
+Old car | car = 8
+Fishing gear | fishing rods = 7
+Freezer | second fridge | fridge = 6
+A chair | lawn chair = 3
+
+Name something people are bad at but think they're good at.
+Singing | sing = 24
+Driving | drive = 18
+Dancing | dance = 12
+Cooking | cook = 9
+Telling jokes | jokes = 6
+Parking = 4
+Sports = 3
+
+Name a reason you'd leave a party early.
+Tired | sleepy = 24
+Boring | bored = 17
+Work in the morning | work = 10
+Kids | babysitter = 8
+Sick | not feeling well = 6
+Ex is there | my ex = 4
+Ran out of food | no food = 3
+
+Name something people do when they get a new phone.
+Download apps | apps = 22
+Take selfies | selfie | pictures = 14
+Put a case on | case = 12
+Show it off | show friends = 8
+Set it up | transfer contacts | setup = 7
+Change the wallpaper | wallpaper | background = 5
+Drop it | break it = 3
+
+Name something that is hard to say with a straight face.
+I love you = 18
+I'm sorry | sorry = 15
+I'm fine | fine = 11
+I'm on a diet | diet = 8
+Tongue twisters | tongue twister = 6
+I'm not mad = 5
+I'll start Monday | monday = 3
+
+Name something you hope your neighbors never see you do.
+Walk around naked | naked = 24
+Pick your nose | pick nose = 14
+Dance | dancing = 10
+Fight | argue | yelling = 9
+Sing | singing = 6
+Take out the trash in pajamas | pajamas | robe = 5
+Snoop | spy on them = 3
+
+Name something you'd find in an Italian kitchen.
+Pasta = 24
+Olive oil | oil = 16
+Tomato sauce | sauce | gravy = 12
+Garlic = 9
+Espresso machine | espresso | moka = 7
+Parmesan | cheese = 5
+Wooden spoon | spoon = 4
+
+Name something that wakes you up besides an alarm.
+Kids | children | baby = 22
+Sunlight | sun | light = 16
+Dog | pet | cat = 12
+Noise | loud noise = 9
+Snoring | partner = 7
+Bathroom | have to pee = 5
+Phone | text = 3
+
+Name an excuse for not doing your homework.
+The dog ate it | dog = 32
+Forgot | I forgot = 16
+Left it at home | home = 9
+Sick | was sick = 6
+Too busy | busy | practice = 4
+Didn't understand | too hard = 3
+
+Name something people try to sneak into a movie theater.
+Candy = 28
+Snacks | food = 14
+Drinks | soda | water = 10
+Alcohol | beer | wine = 7
+Popcorn = 5
+Sandwich = 3
+
+Name a reason you might honk your horn.
+Someone cut you off | cut off = 22
+Someone is slow | slow driver = 14
+Light turned green | green light = 12
+Warn someone | danger = 8
+Say hello | wave | hello = 6
+Road rage | angry = 4
+
+Name something you'd do if you won the lottery.
+Buy a house | house = 26
+Quit my job | quit = 18
+Travel | vacation = 12
+Pay off debt | debt | bills = 8
+Buy a car | car = 6
+Give to family | family = 5
+
+Name something that gets sticky.
+Hands | fingers = 22
+Floor | kitchen floor = 13
+Candy | gum = 10
+Honey | syrup = 9
+Table = 7
+Soda | spilled drink = 5
+
+Name something you'd see at an Italian wedding.
+Dancing | tarantella | dance = 20
+Food | lots of food = 18
+Envelopes | money | cash = 12
+Cake = 8
+Cookie table | cookies = 7
+Wine | drinks = 5
+Old ladies | nonnas = 3
+
+Name something people check before leaving the house.
+Keys = 26
+Phone = 18
+Wallet | purse = 12
+Stove | oven = 8
+Hair | mirror = 6
+Doors locked | lock | door = 4
+
+Name something people hate waiting for.
+Doctor | doctor's office = 18
+Food | restaurant = 14
+Bus | train = 12
+Line | lines = 10
+Traffic = 7
+Internet | download = 5
+
+Name something you'd find in a doctor's office.
+Magazines = 20
+Stethoscope = 16
+Scale = 10
+Thermometer = 8
+Table | bed = 6
+Tongue depressor | stick = 5
+
+Name something you shouldn't do on a plane.
+Smoke | smoking = 22
+Yell | be loud = 12
+Drink too much | drunk = 10
+Take off shoes | shoes = 8
+Kick the seat | kick = 7
+Joke about bombs | bomb = 5
+
+Name something people say they'll do tomorrow.
+Diet | start a diet = 24
+Work out | exercise | gym = 18
+Clean | clean the house = 10
+Homework = 7
+Call mom | call someone = 5
+Laundry = 4
+
+Name something you might see on a farm besides animals.
+Tractor = 28
+Barn = 22
+Hay | hay bales = 10
+Crops | corn | wheat = 6
+Farmer = 5
+Silo = 4
+
+Name something you hide when guests come over.
+Dirty dishes | dishes = 22
+Laundry | clothes = 18
+Mail | bills | papers = 10
+Mess | clutter = 8
+Food | snacks = 5
+Alcohol | wine = 3
+
+Name something you'd hate to find in your food.
+Hair = 28
+Bug | fly | cockroach = 20
+Fingernail | nail = 8
+Band-aid | bandage = 6
+Plastic = 3
+Rock | stone = 3
+
+Name something people do at a funeral.
+Cry | crying = 32
+Pray = 14
+Hug = 10
+Eat = 8
+Tell stories | remember = 4
+Send flowers | flowers = 3
+
+Name something that comes in a pair.
+Shoes = 26
+Socks = 18
+Earrings = 10
+Gloves = 8
+Twins = 5
+Eyes = 4
+
+Name something people do the night before a big trip.
+Pack | packing = 28
+Can't sleep | no sleep | toss and turn = 16
+Check the passport | passport | documents = 10
+Do laundry | laundry = 8
+Clean the house | clean = 6
+Make a list | list = 4
+`;
+
 const BUILTIN_FM = `
 Name something people lie about on a first date.
 Age | how old = 22
@@ -1453,12 +1718,22 @@ let HIST=[];            // undo stack
 let CUSTOM_TXT='';
 let SETTINGS={autoStrike:false,hostSound:false,source:'both',mode:'single',t3:'Team 3',t4:'Team 4'};
 
+function builtinMain(){ return [...parseSurveys(BUILTIN_MAIN,'m'),...parseSurveys(BUILTIN_MAIN_HARD,'mh')]; }
+const isHardId=id=>!!id&&id.startsWith('mh');
+// Keep regular rounds 50/50 between hard and normal questions (random order, but balanced).
+function halfHard(list){
+  const h=list.filter(q=>isHardId(q.id)), e=list.filter(q=>!isHardId(q.id)&&q.id.startsWith('m'));
+  if(!h.length||!e.length) return list;
+  const hn=S.hardN||0, en=S.easyN||0;
+  return hn<en?h : en<hn?e : (Math.random()<0.5?h:e);
+}
+function countHard(q){ if(isHardId(q.id)) S.hardN=(S.hardN||0)+1; else if(q.id.startsWith('m')) S.easyN=(S.easyN||0)+1; }
 function pools(){
   const custom=[...parseSurveys(BUILTIN_FAMILY,'fam'),...parseSurveys(CUSTOM_TXT,'c')];
-  const main = SETTINGS.source==='mine'?custom : SETTINGS.source==='builtin'?parseSurveys(BUILTIN_MAIN,'m') : [...parseSurveys(BUILTIN_MAIN,'m'),...custom];
+  const main = SETTINGS.source==='mine'?custom : SETTINGS.source==='builtin'?builtinMain() : [...builtinMain(),...custom];
   const own=custom.filter(q=>!q.id.startsWith('fam'));
   const fm = SETTINGS.source==='mine'&&own.length>=5?own : [...parseSurveys(BUILTIN_FM,'f'),...own];
-  return {main: main.length?main:parseSurveys(BUILTIN_MAIN,'m'), fm};
+  return {main: main.length?main:builtinMain(), fm};
 }
 const blankFo=()=>({turn:null,ans:[null,null],winner:null,retry:0});
 function blankRound(q){ return {q, revealed:q.answers.map(()=>false), strikes:0, bank:0, control:null, phase:'intro', fo:blankFo(), awardedTo:null, awardAmt:0}; }
@@ -1526,18 +1801,20 @@ function pickQuestion(exceptId,noFam){
       T.famRounds=need===1?[S.target>=150?1+Math.floor(Math.random()*2):1]:Array.from({length:need},(_,i)=>i+1);
     }
     const wantFam=!noFam && mine.length>0 && T.famGame<T.famRounds.length && S.roundNo>=T.famRounds[T.famGame];
-    avail = wantFam ? mine : (other.length?other:avail);
+    avail = wantFam ? mine : halfHard(other.length?other:avail);
     S.qCount++;
     const q=avail[Math.floor(Math.random()*avail.length)]||P[0];
-    if(isMine(q)){ T.famGame++; T.famUsedN++; }
+    if(isMine(q)){ T.famGame++; T.famUsedN++; } else countHard(q);
     S.used.push(q.id); return JSON.parse(JSON.stringify(q));
   }
   if(mine.length && other.length && SETTINGS.source!=='builtin'){
     const expected=S.tour?11:5, slotsLeft=Math.max(1,expected-S.qCount);
     avail = Math.random() < mine.length/slotsLeft ? mine : other;
   }
+  if(!avail.some(isMine)) avail=halfHard(avail);
   S.qCount++;
   const q=avail[Math.floor(Math.random()*avail.length)]||P[0];
+  countHard(q);
   S.used.push(q.id); return JSON.parse(JSON.stringify(q));
 }
 function snap(){ HIST.push(JSON.stringify(S)); if(HIST.length>80) HIST.shift(); }
