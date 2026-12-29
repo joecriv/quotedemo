@@ -363,6 +363,58 @@ body.tv{background:#000}
 @keyframes flashy{50%{color:#fff}}
 .callNow{margin-top:calc(3*var(--v));font:calc(3.6*var(--u)) var(--show);color:#fff;background:#e8002d;padding:calc(1.5*var(--v)) calc(4*var(--u));border-radius:99px;box-shadow:0 0 0 calc(.5*var(--u)) #fff;animation:heart .8s ease-in-out infinite}
 .op{font:calc(1.8*var(--u)) system-ui;color:#fff;opacity:.8;margin-top:calc(2*var(--v))}
+/* dance */
+.dn-bg{background:radial-gradient(circle at 50% 40%,#ff3d9a,#6a0dad 65%,#1a0033)}
+.disco{position:absolute;top:calc(-6*var(--u));left:50%;margin-left:calc(-6*var(--u));width:calc(12*var(--u));height:calc(12*var(--u));border-radius:50%;background:repeating-conic-gradient(#fff 0 10deg,#bbb 10deg 20deg);box-shadow:0 0 calc(5*var(--u)) #fff;animation:spin 3s linear infinite}
+.spots i{position:absolute;top:0;width:calc(30*var(--u));height:110%;clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);mix-blend-mode:screen;animation:sway 2s ease-in-out infinite alternate}
+.spots i:nth-child(1){left:calc(5*var(--u));background:linear-gradient(rgba(0,255,255,.35),transparent);--a:-20deg;--b:15deg}.spots i:nth-child(2){right:calc(5*var(--u));background:linear-gradient(rgba(255,255,0,.35),transparent);--a:20deg;--b:-15deg}
+.dnTitle{font:calc(9*var(--u))/.95 var(--show);color:#fff;text-shadow:0 0 calc(2*var(--u)) #ff3d9a,0 calc(.5*var(--u)) 0 #8a005a;position:relative}
+.dancers{position:absolute;bottom:calc(5*var(--v));display:flex;gap:calc(50*var(--u))}.dncr{font-size:calc(10*var(--u));display:inline-block;animation:dance .6s ease-in-out infinite alternate}
+@keyframes dance{from{transform:rotate(-15deg) translateY(0)}to{transform:rotate(15deg) translateY(calc(-3*var(--v)))}}
+.feet{font-size:calc(10*var(--u));margin:calc(2*var(--v)) 0;display:flex;gap:calc(2*var(--u))}.feet span{display:inline-block}
+.em{line-height:1}.mini{font:calc(2.6*var(--u)) var(--show);color:#fff;opacity:.9;margin-top:calc(1*var(--v))}
+.spin360{animation:spin360 1.2s ease-in-out infinite}@keyframes spin360{to{transform:rotate(360deg)}}
+.graf{font:calc(12*var(--u))/1 var(--show);color:#ffe600;transform:rotate(-6deg);text-shadow:calc(.5*var(--u)) calc(.5*var(--u)) 0 #ff3d9a,calc(1*var(--u)) calc(1*var(--u)) 0 #00e5ff}
+.bounceHard{animation:bh .35s ease-in-out infinite alternate}@keyframes bh{to{transform:translateY(calc(-4*var(--v))) scale(1.1)}}
+.tapTap{animation:tap .22s ease-in-out infinite alternate;display:inline-block}@keyframes tap{to{transform:rotate(-25deg)}}
+.floss{animation:floss .4s ease-in-out infinite alternate;display:inline-block;position:relative}@keyframes floss{from{transform:translateX(calc(-3*var(--u))) skewX(12deg)}to{transform:translateX(calc(3*var(--u))) skewX(-12deg)}}
+.count{display:flex;gap:calc(4*var(--u));position:absolute;top:calc(12*var(--v))}.count span{font:calc(7*var(--u)) var(--show);color:#fff;opacity:0;animation:cnt .4s both}
+.count span:nth-child(1){animation-delay:0s}.count span:nth-child(2){animation-delay:.4s}.count span:nth-child(3){animation-delay:.8s}.count span:nth-child(4){animation-delay:1.2s;color:#ffe600}
+@keyframes cnt{from{opacity:0;transform:scale(2)}to{opacity:1;transform:none}}
+/* johnny */
+.jb-bg{background:#ffc400}
+.stripes{position:absolute;left:0;right:0;bottom:0;height:calc(7*var(--v));background:repeating-linear-gradient(-45deg,#111 0 calc(3*var(--u)),#ffc400 calc(3*var(--u)) calc(6*var(--u)))}
+.stripes::after{content:'';position:absolute;left:0;right:0;top:calc(-93*var(--v));height:calc(7*var(--v));background:inherit}
+.jTitle{font:calc(8*var(--u))/.95 var(--show);color:#111}.jTitle span{color:#fff;-webkit-text-stroke:calc(.25*var(--u)) #111;font-size:calc(7*var(--u))}
+.tape{width:calc(70*var(--u));height:calc(6*var(--v));background:#ffd400;border:calc(.4*var(--u)) solid #333;border-radius:calc(1*var(--u));overflow:hidden;position:relative}
+.tapeIn{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#333 0 calc(.25*var(--u)),transparent calc(.25*var(--u)) calc(3.5*var(--u)));animation:tapeSlide 1.2s ease-in-out infinite alternate}@keyframes tapeSlide{to{transform:translateX(calc(-12*var(--u)))}}
+.tally{display:flex;gap:calc(.8*var(--u));margin-top:calc(3*var(--v));font-size:calc(4*var(--u))}.tally span{opacity:0;animation:cnt .3s both}
+.shelf{width:calc(50*var(--u));height:calc(3*var(--v));background:#8a5a2b;border-radius:calc(.5*var(--u));position:relative;animation:shelf 2.4s ease-in-out infinite}@keyframes shelf{0%,100%{transform:rotate(0)}20%{transform:rotate(.6deg)}40%{transform:rotate(-.4deg)}60%{transform:rotate(0)}}
+.lvl{position:absolute;left:calc(15*var(--u));top:calc(-6*var(--v));width:calc(20*var(--u));height:calc(5*var(--v));background:#ffcc00;border:calc(.3*var(--u)) solid #333;border-radius:calc(1*var(--u));display:grid;place-items:center}
+.bub{width:calc(3*var(--u));height:calc(2.4*var(--v));border-radius:50%;background:#7fff7f;border:calc(.2*var(--u)) solid #333;animation:bub 1.2s ease-in-out infinite alternate}@keyframes bub{from{transform:translateX(calc(-2*var(--u)))}to{transform:translateX(calc(2*var(--u)))}}
+.cal{margin-top:calc(3*var(--v));background:#fff;border:calc(.4*var(--u)) solid #111;border-radius:calc(1*var(--u));width:calc(36*var(--u));overflow:hidden}.calTop{background:#d10000;color:#fff;font:calc(2.4*var(--u)) var(--show);padding:calc(1*var(--v))}
+.calDay{height:calc(12*var(--v));position:relative;font:calc(4.4*var(--u)) var(--show);color:#111}.calDay span{position:absolute;inset:0;display:grid;place-items:center;opacity:0}
+.calDay .d1{animation:calF 3.9s both}.calDay .d2{animation:calF 3.9s 1.3s both}.calDay .d3{animation:calL 3.9s 2.6s both}
+@keyframes calF{0%{opacity:0}5%,30%{opacity:1}33%,100%{opacity:0;transform:translateY(calc(-4*var(--v)))}}@keyframes calL{0%{opacity:0}5%,100%{opacity:1}}
+.frame{width:calc(14*var(--u));height:calc(10*var(--u));border:calc(1*var(--u)) solid #6b3e1a;background:#cfe8ff;margin-top:calc(3*var(--v));animation:frame 2.5s ease-in-out both}@keyframes frame{0%{transform:rotate(-12deg)}60%{transform:rotate(-12deg)}100%{transform:rotate(0)}}
+/* throne */
+.th-bg{background:radial-gradient(ellipse at 50% 40%,#3a2a1a,#140d08 65%,#000)}
+.embers{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 10% 90%,#ff8a2a,transparent),radial-gradient(3px 3px at 30% 80%,#ffb35a,transparent),radial-gradient(2px 2px at 55% 95%,#ff6a00,transparent),radial-gradient(2px 2px at 75% 85%,#ffb35a,transparent),radial-gradient(3px 3px at 90% 92%,#ff8a2a,transparent);background-size:100% 100%;animation:embers 4s linear infinite}
+@keyframes embers{from{transform:translateY(0);opacity:1}to{transform:translateY(calc(-80*var(--v)));opacity:0}}
+.thTitle{font:calc(9*var(--u))/1 Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:calc(1*var(--u));color:#e8d3a2;filter:drop-shadow(0 0 calc(1.2*var(--u)) rgba(255,170,60,.55)) drop-shadow(0 calc(.3*var(--u)) calc(.3*var(--u)) #000);background:linear-gradient(#fff6d8,#d9b25a 60%,#a8792c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;position:relative}
+@keyframes thIn{from{opacity:0;letter-spacing:calc(3*var(--u));filter:blur(calc(1*var(--u)))}to{opacity:1}}
+.thSmall{font:italic calc(3*var(--u)) Georgia,serif;color:#cdbb95;letter-spacing:calc(.3*var(--u));position:relative}
+.torch{position:absolute;top:calc(20*var(--v));width:calc(4*var(--u));height:calc(14*var(--v))}.torch.l{left:calc(8*var(--u))}.torch.r{right:calc(8*var(--u))}
+.torch::before{content:'';position:absolute;bottom:0;left:calc(1.2*var(--u));width:calc(1.6*var(--u));height:calc(8*var(--v));background:#4a2d14}
+.torch::after{content:'';position:absolute;bottom:calc(7*var(--v));left:0;width:calc(4*var(--u));height:calc(7*var(--v));border-radius:50% 50% 45% 45%;background:radial-gradient(circle at 50% 70%,#fff2a8,#ff9a1f 45%,#d8400f 75%,transparent);animation:flame .18s ease-in-out infinite alternate;filter:blur(calc(.15*var(--u)))}
+@keyframes flame{to{transform:scaleY(1.15) scaleX(.9)}}
+.crown{font-size:calc(8*var(--u));filter:drop-shadow(0 0 calc(2*var(--u)) gold)}
+.perks{display:flex;gap:calc(6*var(--u))}.pk{display:flex;flex-direction:column;align-items:center;font-size:calc(10*var(--u));opacity:0;animation:fadeUp .8s both}.pk small{font:italic calc(2.4*var(--u)) Georgia,serif;color:#e8d3a2;margin-top:calc(1*var(--v))}
+.thunder{position:absolute;inset:0;background:#fff;opacity:0;animation:thunder 1.4s .9s both}@keyframes thunder{0%,100%{opacity:0}5%{opacity:.8}10%{opacity:0}15%{opacity:.5}25%{opacity:0}}
+.turn{display:flex;gap:calc(4*var(--u));font-size:calc(8*var(--u))}.turn span{display:inline-block;animation:turnTo .8s both}@keyframes turnTo{from{transform:scaleX(1)}to{transform:scaleX(-1)}}
+.pass{position:relative;width:calc(70*var(--u));display:flex;justify-content:space-between}.side{display:flex;flex-direction:column;align-items:center}.side .nm{font:calc(3*var(--u)) Georgia,serif;font-weight:700;color:#e8d3a2;letter-spacing:calc(.5*var(--u))}
+.fly{position:absolute;top:calc(-8*var(--v));left:calc(3*var(--u));font-size:calc(6*var(--u));animation:fly 2.4s .6s ease-in-out both;filter:drop-shadow(0 0 calc(1.5*var(--u)) gold)}.fly.f2{top:calc(-1*var(--v));font-size:calc(4*var(--u));animation-delay:2.2s}
+@keyframes fly{0%{transform:translate(0,0)}50%{transform:translate(calc(30*var(--u)),calc(-12*var(--v))) rotate(20deg)}100%{transform:translate(calc(58*var(--u)),0)}}
 /* bumpers */
 .bump{background:radial-gradient(circle,#3047e0,#0b1360 70%)}
 @media (prefers-reduced-motion:reduce){.adsc *{animation-duration:.01s!important}}
@@ -2004,7 +2056,8 @@ function showWinner(name,score,fm){
   setTimeout(()=>d.remove(),9500);
 }
 /* ---------- COMMERCIALS ---------- */
-const AD_DUR={"arancini":[2.79,3.79,2.66,2.3,4.2,5.63,1.64,4.56],"bumper":[3.79,3.15],"oracle":[2.73,3.09,2.62,2.36,2.98,4.18,4.11]};
+const AD_DUR={"arancini":[2.79,3.79,2.66,2.3,4.2,5.63,1.64,4.56],"bumper":[3.79,3.15],"oracle":[2.73,3.09,2.62,2.36,2.98,4.18,4.11],"dance":[2.04,3.94,1.25,0.89,1.19,2.43,7.01,4.11],"johnny":[1.38,2.62,4.22,3.0,4.11,6.65,3.11],"throne":[3.3,6.35,5.73,3.3,5.24,1.51,5.12,4.52]};
+const AD_MIN=1.9, sdur=d=>Math.max(d,AD_MIN);
 const AD_GAP=.35;
 const hearts=(n,em='❤️')=>Array.from({length:n},(_,i)=>`<span class="heart" style="left:${8+Math.random()*84}%;bottom:calc(-5*var(--v));animation-delay:${(i*.25).toFixed(2)}s">${em}</span>`).join('');
 const steam=()=>[30,50,70].map((l,i)=>`<i class="steam" style="left:${l}%;animation-delay:${i*.4}s"></i>`).join('');
@@ -2028,8 +2081,37 @@ const ADS={
     `<div class="adsc or-bg"><div class="stars"></div><div class="warn pop" style="color:#e8d8ff">✦ DISCLAIMER ✦</div><div class="orb bob" style="width:calc(14*var(--u));height:calc(14*var(--u));margin-top:calc(3*var(--v))"></div><div class="fine">*Predictions not guaranteed. Zia is always right anyway. Do not argue with Zia. Zia remembers everything. Zia remembers what you said at Christmas in 2009. Calls may be answered before you dial. Psychic powers not transferable to other aunts.</div></div>`,
     `<div class="adsc or-bg"><div class="stars"></div><div class="fog"></div><div class="mys pop" style="font-size:calc(3.5*var(--u))">CALL NOW</div><div class="num pop" style="animation-delay:.3s">1-800-ZIA-KNOWS</div><div class="callNow">📞 She's expecting you</div><div class="op">Psychics standing by. Actually, just one. It's Zia.</div></div>`,
   ]},
+  dance:{title:"Sissy's Dance School",icon:'💃',music:'dance',scenes:[
+    `<div class="adsc ar-gray"><div class="h">Does your child have…</div><div class="feet"><span class="wob">🦶</span><span class="wob" style="animation-delay:.25s">🦶</span></div><div class="h" style="animation:fadeUp .5s 1s both">TWO LEFT FEET?</div></div>`,
+    `<div class="adsc dn-bg"><div class="disco"></div><div class="spots"><i></i><i></i></div><div class="m pop" style="position:relative">Come on down to…</div><div class="dnTitle pop" style="animation-delay:.5s">SISSY'S<br>DANCE SCHOOL</div><div class="m pop" style="position:relative;animation-delay:1.6s;font-size:calc(3*var(--u))">⭐ starring <span style="color:#ffe600">CASSANDRA</span> &amp; <span style="color:#7cf3ff">SAVANNA</span> ⭐</div><div class="dancers"><span class="dncr">💃</span><span class="dncr" style="animation-delay:.3s">💃</span></div></div>`,
+    `<div class="adsc" style="background:radial-gradient(circle,#ffd1e8,#ff7ab6 70%)"><div class="em spin360" style="font-size:calc(16*var(--u))">🩰</div><div class="h pop" style="color:#fff;text-shadow:0 calc(.4*var(--u)) 0 #c2186b">BALLET!</div><div class="mini">(very graceful)</div></div>`,
+    `<div class="adsc" style="background:repeating-linear-gradient(45deg,#111 0 calc(4*var(--u)),#1c1c1c calc(4*var(--u)) calc(8*var(--u)))"><div class="graf pop">HIP HOP!</div><div class="em bounceHard" style="font-size:calc(12*var(--u))">🕺</div><div class="mini" style="color:#ffe600">(somewhat graceful)</div></div>`,
+    `<div class="adsc" style="background:radial-gradient(circle,#2a2a2a,#000 70%)"><div class="em tapTap" style="font-size:calc(14*var(--u))">👞</div><div class="h pop" style="color:#ffe600">TAP!</div><div class="mini">(LOUD)</div></div>`,
+    `<div class="adsc dn-bg"><div class="disco"></div><div class="m pop" style="position:relative">And…</div><div class="dnTitle pop" style="animation-delay:.3s;font-size:calc(10*var(--u))">THE FLOSS</div><div class="em floss" style="font-size:calc(12*var(--u))">🧍</div><div class="mini" style="position:relative;animation:fadeUp .5s 1.4s both">whether you like it or not</div></div>`,
+    `<div class="adsc dn-bg"><div class="warn pop">⚠️ PLEASE NOTE ⚠️</div><div class="em" style="font-size:calc(11*var(--u));margin-top:calc(2*var(--v))"><span class="wob" style="display:inline-block">🛋️</span><span class="spin360" style="display:inline-block">🪔</span><span class="wob" style="display:inline-block">🤸‍♂️</span></div><div class="fine">*Sissy's Dance School is not responsible for dance battles at family dinners, broken lamps, or uncles attempting the splits. Recitals last four hours. Grandparents must clap. Uncles must not attempt the splits. We said it twice because we mean it.</div></div>`,
+    `<div class="adsc dn-bg"><div class="disco"></div><div class="spots"><i></i><i></i></div><div class="count"><span>5</span><span>6</span><span>7</span><span>8!</span></div><div class="logoCard pop" style="animation-delay:1.6s;border-color:#ff3d9a"><div class="t1" style="color:#ff3d9a">SISSY'S</div><div class="t2">DANCE SCHOOL</div><div class="t1" style="color:#2a1050;font-size:calc(2*var(--u));letter-spacing:calc(.1*var(--u))">Sign up now! 💃💃</div></div></div>`,
+  ]},
+  johnny:{title:'Zio Johnny Construction',icon:'🔨',music:'build',scenes:[
+    `<div class="adsc jb-bg"><div class="stripes"></div><div class="h pop" style="color:#111;text-shadow:none">NEED SOMETHING</div><div class="h pop" style="color:#111;text-shadow:none;animation-delay:.5s;font-size:calc(10*var(--u))">BUILT?</div></div>`,
+    `<div class="adsc jb-bg"><div class="stripes"></div><div class="em pop" style="font-size:calc(9*var(--u))">👷‍♂️</div><div class="jTitle pop" style="animation-delay:.3s">ZIO JOHNNY<br><span>CONSTRUCTION</span></div><div class="m pop" style="color:#111;text-shadow:none;animation-delay:1.2s">“THE BUILDER”</div></div>`,
+    `<div class="adsc" style="background:#f3efe4"><div class="tape"><div class="tapeIn"></div></div><div class="tally">${Array.from({length:13},(_,i)=>`<span style="animation-delay:${(i<2?i*.5:1+i*.22).toFixed(2)}s">${i===2?'✂️':'📏'}</span>`).join('')}</div><div class="m" style="color:#222;text-shadow:none;margin-top:calc(3*var(--v))">Measure twice. Cut once.<br><b style="color:#d10000;animation:fadeUp .4s 2.5s both;display:inline-block">Measure 11 more times.</b></div></div>`,
+    `<div class="adsc" style="background:#f3efe4"><div class="shelf"><div class="lvl"><div class="bub"></div></div></div><div class="m" style="color:#222;text-shadow:none;margin-top:calc(5*var(--v))">Is it level? <b style="color:#0a8a3a">IT'S LEVEL.</b></div><div class="mini" style="color:#d10000;animation:fadeUp .4s 1.6s both">*checking again anyway*</div></div>`,
+    `<div class="adsc jb-bg"><div class="stripes"></div><div class="m pop" style="color:#111;text-shadow:none">No job too small.</div><div class="cal"><div class="calTop">EST. FINISH</div><div class="calDay"><span class="d1">FRIDAY</span><span class="d2">NEXT FRIDAY</span><span class="d3">SOMEDAY</span></div></div></div>`,
+    `<div class="adsc jb-bg"><div class="stripes"></div><div class="warn pop" style="color:#111;text-shadow:none">📋 FINE PRINT</div><div class="frame"></div><div class="fine" style="color:#111;bottom:calc(10*var(--v));font-weight:700">*Completion dates are a suggestion. Zio Johnny will notice the crooked picture frame in your hallway. He will fix it. He will not ask. Free estimates. He will redo the estimate. Then he will measure the estimate.</div></div>`,
+    `<div class="adsc jb-bg"><div class="stripes"></div><div class="logoCard pop" style="border-color:#111"><div class="t1" style="color:#111">🔨 ZIO JOHNNY 🔨</div><div class="t2">CONSTRUCTION</div><div class="t1" style="color:#d10000;font-size:calc(2.4*var(--u));letter-spacing:calc(.1*var(--u))">Done right. <span style="animation:fadeUp .4s 1.4s both;display:inline-block">Eventually.</span></div></div><div class="price pop" style="animation-delay:1.8s;background:#111;color:#ffc400">LEVEL<br>GUARANTEED</div></div>`,
+  ]},
+  throne:{title:'The Crivello Throne (drama)',icon:'👑',music:'epic',scenes:[
+    `<div class="adsc th-bg"><div class="embers"></div><div class="thSmall" style="animation:fadeUp 1.5s both">Previously…</div><div class="thTitle" style="animation:thIn 2s .6s both;font-size:calc(5*var(--u))">in the House of Crivello</div></div>`,
+    `<div class="adsc th-bg"><div class="embers"></div><div class="torch l"></div><div class="torch r"></div><div class="thSmall" style="animation:fadeUp 1s both">the youngest Crivello…</div><div class="crown pop" style="animation-delay:2.4s">👑</div><div class="thTitle zoomSlow" style="animation:thIn 1.6s 2.6s both">KING DANTE</div></div>`,
+    `<div class="adsc th-bg"><div class="embers"></div><div class="perks"><div class="pk" style="animation-delay:.2s">🪑<small>the best seat</small></div><div class="pk" style="animation-delay:1.6s">🎂<small>the first slice</small></div><div class="pk" style="animation-delay:3s">🥺<small>the cute face</small></div></div></div>`,
+    `<div class="adsc th-bg"><div class="embers"></div><div class="thunder"></div><div class="thSmall" style="animation:fadeUp 1s both">a new heir has risen</div><div class="em pop" style="font-size:calc(10*var(--u));animation-delay:1.4s">👶</div><div class="thTitle" style="animation:thIn 1.2s 1.8s both">ALESSIO</div></div>`,
+    `<div class="adsc th-bg"><div class="embers"></div><div class="turn"><span style="animation-delay:.1s">👵</span><span style="animation-delay:.8s">👩</span><span style="animation-delay:1.5s">📸</span><span style="animation-delay:2.2s">👵</span></div><div class="thSmall" style="margin-top:calc(4*var(--v))">…all turn to the little one</div><div class="em" style="font-size:calc(7*var(--u));animation:fadeUp .6s 2.8s both">👶✨</div></div>`,
+    `<div class="adsc th-bg" style="filter:saturate(.6)"><div class="em wob" style="font-size:calc(14*var(--u))">😤</div><div class="thTitle" style="font-size:calc(6*var(--u))">“BUT I'M STILL THE KING!”</div></div>`,
+    `<div class="adsc th-bg"><div class="embers"></div><div class="pass"><div class="side"><div class="em" style="font-size:calc(7*var(--u))">🧒</div><div class="nm">DANTE</div></div><div class="side"><div class="em" style="font-size:calc(7*var(--u))">👶</div><div class="nm">ALESSIO</div></div><div class="fly">👑</div><div class="fly f2">🍰</div></div><div class="thSmall" style="margin-top:calc(3*var(--v))">the crown has passed</div></div>`,
+    `<div class="adsc th-bg"><div class="embers"></div><div class="torch l"></div><div class="torch r"></div><div class="thTitle" style="animation:thIn 2s both;font-size:calc(8.5*var(--u))">THE CRIVELLO<br>THRONE</div><div class="thSmall" style="animation:fadeUp 1s 2s both">New episode · Every Sunday dinner</div></div>`,
+  ]},
 };
-function adLength(id){ return [...AD_DUR.bumper.map(d=>d+AD_GAP),...AD_DUR[id].map(d=>d+AD_GAP)].reduce((a,b)=>a+b,0)+.6; }
+function adLength(id){ return [...AD_DUR.bumper.map(d=>sdur(d)+AD_GAP),...AD_DUR[id].map(d=>sdur(d)+AD_GAP)].reduce((a,b)=>a+b,0)+.6; }
 const BUMP_IN=`<div class="adsc bump"><div class="raysBg"></div><div class="logoPlate" style="animation-duration:.8s"><div class="lg1">CRIVELLO</div><div class="lg2" style="font-size:calc(9*var(--u))">FEUD!</div></div><div class="m pop" style="margin-top:calc(4*var(--v));animation-delay:.8s;position:relative">We'll be right back!</div></div>`;
 let AD=null;
 function adClip(id,i){ const a=new Audio(`ads/${id}-${i+1}.mp3`); a.preload='auto'; return a; }
@@ -2047,7 +2129,7 @@ function adPlay(id){
       if(k===1){ run.music=adMusic(ADS[id].music); } if(k===0) SFX.whoosh();
       try{ run.audio&&run.audio.pause(); const a=adClip(sc.clip[0],sc.clip[1]); run.audio=a; a.volume=1; a.play().catch(()=>{}); }catch(e){}
     },t*1000));
-    t+=sc.dur+AD_GAP;
+    t+=sdur(sc.dur)+AD_GAP;
   });
   run.t.push(setTimeout(()=>{ if(AD===run) adStop(false); },t*1000+300));
 }
@@ -2061,14 +2143,23 @@ function adStop(silent){
 function adMusic(kind){
   const c=ac(); if(!c) return null; const g=c.createGain(); g.gain.value=kind==='mystic'?.5:.38; g.connect(c.destination);
   let on=true, next=c.currentTime+.05, step=0;
-  const bpm=kind==='mystic'?70:124, sp=60/bpm/2;
-  const prog=kind==='mystic'?[[220,261.6,329.6],[196,246.9,293.7],[174.6,220,261.6],[164.8,207.7,246.9]]:[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+  const bpm={mystic:70,epic:64,dance:128,build:116}[kind]||124, sp=60/bpm/2;
+  const prog=kind==='epic'?[[110,130.8,164.8],[87.3,110,130.8],[98,123.5,146.8],[82.4,103.8,123.5]]:kind==='mystic'?[[220,261.6,329.6],[196,246.9,293.7],[174.6,220,261.6],[164.8,207.7,246.9]]:[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
   const note=(f,t,d,type,v)=>{ const o=c.createOscillator(),e=c.createGain(); o.type=type; o.frequency.value=f; e.gain.setValueAtTime(0,t); e.gain.linearRampToValueAtTime(v,t+.02); e.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(e).connect(g); o.start(t); o.stop(t+d+.05); };
   const iv=setInterval(()=>{
     if(!on) return;
     while(next<c.currentTime+.3){
       const ch=prog[Math.floor(step/8)%4], b=step%8;
-      if(kind==='mystic'){
+      if(kind==='epic'){
+        if(b===0) ch.forEach(f=>{note(f,next,sp*8,'sawtooth',.018); note(f/2,next,sp*8,'triangle',.03);});
+        if(b===0||b===3||b===4) note(55,next,.5,'sine',b===0?.35:.2);
+        if(b%2===1) note(ch[2]*2,next,sp*1.6,'triangle',.02);
+      } else if(kind==='dance'){
+        if(b%2===0) note(60,next,.18,'sine',.35);
+        if(b%2===1) noiseHit(next,.05);
+        if(b===2||b===6) ch.forEach(f=>note(f*2,next,sp*.5,'square',.012));
+        note(ch[b%3]*2,next,sp*.4,'square',.015);
+      } else if(kind==='mystic'){
         note(ch[b%3]*2,next,sp*2.2,'sine',.05); if(b===0) ch.forEach(f=>note(f,next,sp*8,'triangle',.025)); if(b%4===2) note(ch[0]*4,next,sp,'sine',.02);
       } else {
         if(b%2===0) note(ch[0]/2,next,sp*.9,'square',.05);
