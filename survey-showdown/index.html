@@ -1278,6 +1278,167 @@ Clean the house | clean = 6
 Make a list | list = 4
 `;
 
+// Easier Lightning questions, used when a kids' team (The Grinch) plays the Lightning Round.
+const BUILTIN_FM_EASY = `
+Name something people put on a hot dog.
+Mustard = 35
+Ketchup = 30
+Relish = 14
+Onions = 9
+Chili = 6
+Sauerkraut = 4
+
+Name something you find in a bathroom.
+Toilet = 35
+Toothbrush | toothpaste = 18
+Towel = 14
+Soap = 12
+Shower | tub | bath = 10
+Mirror = 6
+
+Name a popular pet.
+Dog = 48
+Cat = 33
+Fish = 8
+Hamster = 5
+Bird | parrot = 4
+
+Name something that's yellow.
+The sun | sun = 34
+Banana = 28
+Lemon = 14
+School bus | bus = 10
+Taxi | cab = 6
+Corn = 4
+
+Name something you take on a camping trip.
+Tent = 40
+Sleeping bag = 20
+Flashlight = 14
+Food = 10
+Bug spray | repellent = 6
+Matches | lighter = 5
+
+Name an instrument in a band.
+Drums = 36
+Guitar = 32
+Bass = 10
+Piano | keyboard = 9
+Trumpet | horn = 6
+Saxophone | sax = 5
+
+Name something you do before going to bed.
+Brush teeth | teeth = 42
+Read = 15
+Bathroom | pee = 13
+Shower | bath = 10
+Pray = 7
+Set alarm | alarm = 6
+
+Name a type of weather.
+Rain = 35
+Snow = 25
+Sunny | sun = 18
+Windy | wind = 9
+Thunderstorm | storm | thunder = 8
+Hail = 3
+
+Name a vegetable kids hate.
+Broccoli = 40
+Brussels sprouts | brussel sprouts | sprouts = 22
+Spinach = 12
+Peas = 10
+Carrots = 6
+Cauliflower = 5
+
+Name something with wheels.
+Car = 44
+Bike | bicycle = 22
+Truck = 11
+Skateboard = 8
+Bus = 6
+Wagon = 4
+
+Name something you'd find in a classroom.
+Desk = 30
+Chalkboard | whiteboard | board = 24
+Teacher = 15
+Books = 11
+Pencil | pen = 8
+Students | kids = 7
+
+Name something people collect.
+Stamps = 30
+Coins = 28
+Cards | baseball cards = 14
+Dolls = 9
+Shoes = 6
+Art = 4
+
+Name a holiday.
+Christmas = 52
+Thanksgiving = 18
+Halloween = 12
+Easter = 8
+New Years | new year = 6
+Fourth of July | july 4th | independence day = 3
+
+Name something that's hot.
+The sun | sun = 36
+Fire = 26
+Stove | oven = 14
+Coffee = 9
+Hot peppers | pepper | chili = 6
+Summer = 5
+
+Name something you wear on your head.
+Hat = 55
+Baseball cap | cap = 16
+Helmet = 10
+Wig = 8
+Headband = 5
+Crown = 3
+
+Name something you'd see in a kitchen.
+Refrigerator | fridge = 34
+Stove | oven = 28
+Sink = 12
+Microwave = 10
+Dishes | plates = 8
+Toaster = 4
+
+Name a fast food item.
+Burger | hamburger = 41
+Fries | french fries = 28
+Chicken nuggets | nuggets = 12
+Pizza = 8
+Tacos = 6
+Milkshake | shake = 3
+
+Name a prize you might win at a carnival.
+Stuffed animal | teddy bear | bear = 58
+Goldfish | fish = 16
+Toy = 9
+Balloon = 6
+Candy = 5
+
+Name a color.
+Blue = 30
+Red = 26
+Green = 14
+Purple = 10
+Black = 8
+Yellow = 6
+Pink = 4
+
+Name something people drink in the morning.
+Coffee = 58
+Orange juice | juice = 18
+Water = 10
+Tea = 8
+Milk = 4
+`;
+
 const BUILTIN_FM = `
 Name something people lie about on a first date.
 Age | how old = 22
@@ -1723,11 +1884,17 @@ const isHardId=id=>!!id&&id.startsWith('mh');
 // Keep regular rounds 50/50 between hard and normal questions (random order, but balanced).
 function halfHard(list){
   const h=list.filter(q=>isHardId(q.id)), e=list.filter(q=>!isHardId(q.id)&&q.id.startsWith('m'));
+  if(kidsPlaying()){ const nh=list.filter(q=>!isHardId(q.id)); return nh.length?nh:list; }
   if(!h.length||!e.length) return list;
   const hn=S.hardN||0, en=S.easyN||0;
   return hn<en?h : en<hn?e : (Math.random()<0.5?h:e);
 }
-function countHard(q){ if(isHardId(q.id)) S.hardN=(S.hardN||0)+1; else if(q.id.startsWith('m')) S.easyN=(S.easyN||0)+1; }
+function countHard(q){ if(kidsPlaying()) return; if(isHardId(q.id)) S.hardN=(S.hardN||0)+1; else if(q.id.startsWith('m')) S.easyN=(S.easyN||0)+1; }
+// Teams with kids (any team name containing "grinch") always get the easier questions:
+// regular rounds use only the normal questions while they're playing, and their Lightning
+// Round uses the easy Lightning set.
+const isKidTeam=n=>/grinch/i.test(String(n||''));
+const kidsPlaying=()=>!!(S&&S.teams&&S.teams.some(t=>isKidTeam(t.name)));
 function pools(){
   const custom=[...parseSurveys(BUILTIN_FAMILY,'fam'),...parseSurveys(CUSTOM_TXT,'c')];
   const main = SETTINGS.source==='mine'?custom : SETTINGS.source==='builtin'?builtinMain() : [...builtinMain(),...custom];
@@ -2066,7 +2233,9 @@ function render(){
 /* --- Lightning Round (fast) --- */
 function fmStart(){
   snap();
-  const all=pools().fm, used=S.fmUsed||[]; let P=all.filter(q=>used.indexOf(q.q)<0);
+  const fmTeam=S.winner!=null?S.winner:(S.teams[0].score>=S.teams[1].score?0:1);
+  const kids=isKidTeam(S.teams[fmTeam]&&S.teams[fmTeam].name);
+  const all=kids?parseSurveys(BUILTIN_FM_EASY,'fe'):pools().fm, used=S.fmUsed||[]; let P=all.filter(q=>used.indexOf(q.q)<0);
   if(P.length<5){ S.fmUsed=[]; P=all.slice(); }
   const qs=[];
   while(qs.length<5&&P.length){ qs.push(JSON.parse(JSON.stringify(P.splice(Math.floor(Math.random()*P.length),1)[0]))); }
