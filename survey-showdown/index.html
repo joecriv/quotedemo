@@ -2060,7 +2060,7 @@ function showWinner(name,score,fm){
   setTimeout(()=>d.remove(),9500);
 }
 /* ---------- COMMERCIALS ---------- */
-const AD_DUR={"arancini":[2.79,3.79,2.66,2.3,4.2,5.63,1.64,4.56],"bumper":[3.79,3.15],"oracle":[2.73,3.09,2.62,2.36,2.98,4.18,4.11],"dance":[2.04,3.94,1.25,0.89,1.19,2.43,7.01,4.11],"johnny":[1.38,2.62,4.22,3.0,4.11,6.65,3.11],"throne":[3.3,6.35,5.73,3.3,5.24,1.51,5.12,4.52]};
+const AD_DUR={"arancini":[2.28,3.09,2.38,2.11,3.41,4.86,1.64,4.18],"bumper":[3.22,2.75],"oracle":[2.28,2.32,2.62,2.36,2.24,3.73,3.66],"dance":[2.04,3.94,1.25,0.89,1.19,2.43,7.01,4.11],"johnny":[1.77,2.81,4.26,2.98,4.03,5.82,3.37],"throne":[3.3,6.35,5.73,3.3,5.24,1.51,5.12,4.52]};
 const AD_MIN=1.9, sdur=d=>Math.max(d,AD_MIN);
 const AD_GAP=.35;
 const hearts=(n,em='❤️')=>Array.from({length:n},(_,i)=>`<span class="heart" style="left:${8+Math.random()*84}%;bottom:calc(-5*var(--v));animation-delay:${(i*.25).toFixed(2)}s">${em}</span>`).join('');
@@ -2119,8 +2119,9 @@ const ADS={
 function adLength(id){ if(ADS[id]&&ADS[id].video) return sdur(AD_DUR.bumper[0])+AD_GAP+ADS[id].vdur+.6+sdur(AD_DUR.bumper[1])+AD_GAP; return [...AD_DUR.bumper.map(d=>sdur(d)+AD_GAP),...AD_DUR[id].map(d=>sdur(d)+AD_GAP)].reduce((a,b)=>a+b,0)+.6; }
 const BUMP_IN=`<div class="adsc bump"><div class="raysBg"></div><div class="logoPlate" style="animation-duration:.8s"><div class="lg1">CRIVELLO</div><div class="lg2" style="font-size:calc(9*var(--u))">FEUD!</div></div><div class="m pop" style="margin-top:calc(4*var(--v));animation-delay:.8s;position:relative">We'll be right back!</div></div>`;
 let AD=null;
-function adClip(id,i){ const a=new Audio(`ads/${id}-${i+1}.mp3`); a.preload='auto'; return a; }
-function adPreload(){ if(window._adPre) return; window._adPre=[]; Object.values(ADS).forEach(a=>{ if(a.video){ const v=document.createElement('video'); v.preload='auto'; v.src=a.video; v.muted=true; window._adPre.push(v); } }); for(const id of Object.keys(AD_DUR)) AD_DUR[id].forEach((_,i)=>window._adPre.push(adClip(id,i))); }
+const AD_VER='v2';
+function adClip(id,i){ const a=new Audio(`ads/${id}-${i+1}.mp3?${AD_VER}`); a.preload='auto'; return a; }
+function adPreload(){ if(window._adPre) return; window._adPre=[]; Object.values(ADS).forEach(a=>{ if(a.video){ const v=document.createElement('video'); v.preload='auto'; v.src=a.video+'?'+AD_VER; v.muted=true; window._adPre.push(v); } }); for(const id of Object.keys(AD_DUR)) AD_DUR[id].forEach((_,i)=>window._adPre.push(adClip(id,i))); }
 function adPlayVideo(id){
   const ad=ADS[id], run={id,t:[],audio:null,music:null,video:null}; AD=run;
   const L=$('#adLayer'), st=$('#adStage'); L.classList.remove('hidden');
@@ -2128,7 +2129,7 @@ function adPlayVideo(id){
   try{ const a=adClip('bumper',0); run.audio=a; a.play().catch(()=>{}); }catch(e){}
   run.t.push(setTimeout(()=>{
     if(AD!==run) return;
-    st.innerHTML=`<video class="adVid" src="${ad.video}" playsinline preload="auto"></video>`;
+    st.innerHTML=`<video class="adVid" src="${ad.video}?${AD_VER}" playsinline preload="auto"></video>`;
     const v=st.querySelector('video'); run.video=v;
     v.onended=()=>{ if(AD===run) adStop(false); };
     v.play().catch(()=>{ v.muted=true; v.play().catch(()=>{}); });
