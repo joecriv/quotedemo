@@ -1495,7 +1495,17 @@ function newGame(t1,t2,target,fmTarget,mults){
   save(); render(); push({k:'intro'});
 }
 function mult(){ const m=S.mults; return m[Math.min(S.roundNo-1,m.length-1)]||1; }
-function pickQuestion(exceptId){
+const isMineId=id=>!!id&&(id.startsWith('fam')||id.startsWith('c'));
+function famPlan(T,P){
+  // Spread ALL of the family/own questions across the tournament's games:
+  // every game gets at least one, the extras land in random games.
+  if(T.famPlan) return;
+  const G=T.matches.length, N=P.filter(q=>isMineId(q.id)).length, q=[];
+  for(let i=0;i<G;i++) q.push(0);
+  for(let k=0;k<N;k++) q[k<G?k:Math.floor(Math.random()*G)]++;
+  T.famPlan=q; T.famUsedN=0;
+}
+function pickQuestion(exceptId,noFam){
   const P=pools().main; let avail=P.filter(q=>!S.used.includes(q.id)&&q.id!==exceptId);
   if(!avail.length){ S.used=[]; avail=P.filter(q=>q.id!==exceptId); }
   // Sprinkle family/own questions in at random spots, but make sure every one comes up
@@ -1504,15 +1514,22 @@ function pickQuestion(exceptId){
   const mine=avail.filter(isMine), other=avail.filter(q=>!isMine(q));
   S.qCount=(S.qCount||0);
   if(S.tour && SETTINGS.source!=='builtin'){
-    // Tournament: exactly ONE family question per game, at a random round (1 or 2, so the
-    // game can't end before it comes up; a game to 150 can't finish in round 1).
-    const T=S.tour;
-    if(T.famFor!==T.cur){ T.famFor=T.cur; T.famDone=false; T.famRound=S.target>=150?1+Math.floor(Math.random()*2):1; }
-    const wantFam=!T.famDone && S.roundNo>=T.famRound && mine.length>0;
+    // Tournament: every family question comes up somewhere in the bracket. Each game has a
+    // quota (famPlan); anything a game didn't get to carries over to the next game.
+    // One family question in a game lands in round 1 or 2 at random (a game to 150 always
+    // lasts at least 2 rounds); two or more take rounds 1, 2, 3...
+    const T=S.tour; famPlan(T,P);
+    if(T.famFor!==T.cur){
+      T.famFor=T.cur; T.famGame=0;
+      let cum=0; for(let i=0;i<=T.cur;i++) cum+=T.famPlan[i]||0;
+      const need=Math.max(0,cum-T.famUsedN);
+      T.famRounds=need===1?[S.target>=150?1+Math.floor(Math.random()*2):1]:Array.from({length:need},(_,i)=>i+1);
+    }
+    const wantFam=!noFam && mine.length>0 && T.famGame<T.famRounds.length && S.roundNo>=T.famRounds[T.famGame];
     avail = wantFam ? mine : (other.length?other:avail);
     S.qCount++;
     const q=avail[Math.floor(Math.random()*avail.length)]||P[0];
-    if(isMine(q)) T.famDone=true;
+    if(isMine(q)){ T.famGame++; T.famUsedN++; }
     S.used.push(q.id); return JSON.parse(JSON.stringify(q));
   }
   if(mine.length && other.length && SETTINGS.source!=='builtin'){
@@ -1620,9 +1637,14 @@ function endNow(){
 }
 function swapQuestion(id){
   snap();
-  const r=S.round; let q;
-  if(id){ q=JSON.parse(JSON.stringify(pools().main.find(x=>x.id===id))); if(!S.used.includes(id)) S.used.push(id); }
-  else q=pickQuestion(r.q.id);
+  const r=S.round; let q; const T=S.tour, wasMine=isMineId(r.q&&r.q.id);
+  if(T && wasMine && T.famUsedN!=null){
+    // the host skipped a family question: put it back so it still comes up later in the bracket
+    T.famUsedN--; T.famGame=Math.max(0,(T.famGame||0)-1); S.used=S.used.filter(x=>x!==r.q.id);
+    if(T.famRounds && T.famRounds[T.famGame]!=null) T.famRounds[T.famGame]=Math.max(T.famRounds[T.famGame],S.roundNo+1);
+  }
+  if(id){ q=JSON.parse(JSON.stringify(pools().main.find(x=>x.id===id))); if(!S.used.includes(id)) S.used.push(id); if(T && isMineId(id) && T.famUsedN!=null){ T.famUsedN++; T.famGame=(T.famGame||0)+1; } }
+  else q=pickQuestion(r.q.id,wasMine);
   S.round=blankRound(q); if(r.phase!=='intro'&&r.phase!=='over') S.round.phase='faceoff';
   commit({k:'newround'});
 }
