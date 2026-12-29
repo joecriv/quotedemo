@@ -300,11 +300,12 @@ body.tv{background:#000}
 #adPick .adhd{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:18px;color:#fff;margin-bottom:12px}
 #adPick .adx{background:none;border:0;color:#fff;font-size:20px;padding:4px 8px}
 #adPick .adopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin-bottom:10px;border-radius:14px;border:2px solid #ffc83d;background:#241c5a;color:#fff}
-#adPick .adopt.done{border-color:#3a3370;opacity:.75}
+#adPick .adopt.now{background:#3a2a00}
+#adPick .adstop{width:100%;padding:14px;margin-bottom:12px;border-radius:14px;border:0;background:#e8002d;color:#fff;font-weight:900;font-size:16px}
 #adPick .adopt .ic{font-size:30px}#adPick .adopt .tx{flex:1;display:flex;flex-direction:column;gap:3px}#adPick .adopt small{color:#bdb6ff}
-#adPick .adopt.done small{color:#2bd97c}#adPick .adopt .go{font-size:20px;color:#ffc83d}
+#adPick .adopt.now small{color:#ffc83d}#adPick .adopt .go{font-size:20px;color:#ffc83d}
 #adPick .adnote{font-size:13px;color:#a9a3d9;text-align:center}
-#adLayer{position:absolute;inset:0;z-index:20;background:#000;overflow:hidden}
+#adLayer{position:absolute;inset:0;z-index:30;background:#000;overflow:hidden}
 #adLayer .adTag{position:absolute;right:calc(1.5*var(--u));bottom:calc(1.5*var(--v));font:calc(1*var(--u)) system-ui;color:rgba(255,255,255,.45);letter-spacing:calc(.2*var(--u))}
 #adStage{position:absolute;inset:0}
 .adsc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;animation:scIn .45s ease-out both}
@@ -1416,10 +1417,12 @@ function adOn(){ return S&&S.ad&&Date.now()<S.ad.ends; }
 function adBreak(){
   const pl=S.adPlayed||{}; let m=$('#adPick');
   if(!m){ m=document.createElement('div'); m.id='adPick'; document.body.appendChild(m);
-    m.onclick=e=>{ const b=e.target.closest('[data-ad]'); if(b){ m.remove(); adPlayId(b.dataset.ad); } else if(e.target===m||e.target.closest('.adx')) m.remove(); }; }
+    m.onclick=e=>{ const b=e.target.closest('[data-ad]'); if(b){ m.remove(); adPlayId(b.dataset.ad); } else if(e.target.closest('.adstop')){ m.remove(); adEnd(); } else if(e.target===m||e.target.closest('.adx')) m.remove(); }; }
+  const on=adOn();
   m.innerHTML=`<div class="adbox"><div class="adhd">📺 Pick a commercial<button class="adx">✕</button></div>
-    ${Object.entries(ADS).map(([id,a])=>`<button class="adopt ${pl[id]?'done':''}" data-ad="${id}"><span class="ic">${a.icon}</span><span class="tx"><b>${esc(a.title)}</b><small>${Math.round(adLength(id))} sec${pl[id]?` · ✓ Played${pl[id]>1?' ×'+pl[id]:''}`:' · Not played yet'}</small></span><span class="go">▶</span></button>`).join('')}
-    <div class="adnote">Plays on the TV with “We'll be right back!” before and “We're back!” after.</div></div>`;
+    ${on?`<button class="adstop">⏹ Stop “${esc(ADS[S.ad.id].title)}” and go back to the game</button>`:''}
+    ${Object.entries(ADS).map(([id,a])=>`<button class="adopt ${on&&S.ad.id===id?'now':''}" data-ad="${id}"><span class="ic">${a.icon}</span><span class="tx"><b>${esc(a.title)}</b><small>${Math.round(adLength(id))} sec${on&&S.ad.id===id?' · ▶ Playing now — tap to restart':pl[id]?` · ✓ Played${pl[id]>1?' '+pl[id]+' times':''} · tap to play again`:' · Not played yet'}</small></span><span class="go">▶</span></button>`).join('')}
+    <div class="adnote">Play any commercial, any time, as many times as you like. Picking one while another is playing switches to it.</div></div>`;
 }
 function adPlayId(id){
   S.adPlayed=S.adPlayed||{}; S.adPlayed[id]=(S.adPlayed[id]||0)+1;
@@ -1782,8 +1785,8 @@ function initHost(){
     boardWin=window.open(url,'survey-showdown-board');
     setTimeout(()=>push(),800);
   };
-  $('#adBtn').onclick=()=>{ adOn()?adEnd():adBreak(); };
-  setInterval(()=>{ const b=$('#adBtn'); if(b){ const on=adOn(); b.textContent=on?'⏹ End ad break':'📺 Ad break'; b.classList.toggle('primary',on); } },500);
+  $('#adBtn').onclick=()=>adBreak();
+  setInterval(()=>{ const b=$('#adBtn'); if(b){ const on=adOn(); b.textContent=on?'📺 Ad playing…':'📺 Ad break'; b.classList.toggle('primary',on); } },500);
   $('#undoBtn').onclick=()=>{ if(!HIST.length) return; S=JSON.parse(HIST.pop()); save(); render(); buildFMTable(); push(); };
   $('#tabs').onclick=e=>{ const t=e.target.dataset.tab; if(!t) return;
     [...$('#tabs').children].forEach(b=>b.classList.toggle('act',b.dataset.tab===t));
